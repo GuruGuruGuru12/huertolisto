@@ -13,3 +13,5 @@ Sitio catálogo estático (HTML, CSS y JavaScript, sin servidor ni base de datos
 1. En Vercel: Add New > Project > importa este repositorio. Framework Preset: "Other". No requiere comando de build.
 2. En el proyecto: Settings > Domains > agrega `huertolisto.cl` y `www.huertolisto.cl`.
 3. Si el dominio ya está en Vercel, queda conectado de inmediato. Cada cambio que se suba a `main` se publica solo.
+
+Proyecto Vercel: `huertolisto1`, conectado a este repositorio (rama `main`).
