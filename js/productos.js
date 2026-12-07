@@ -36,6 +36,9 @@ const CATEGORIAS = [
 ];
 
 const PRODUCTOS = [
+  { id: "hierba-buena", nombre: "Hierba buena", categoria: "aromaticas", precio: 8500, unidad: "maceta", imagen: "img/productos/hierba-buena.jpg", stock: true, destacado: true,
+    descripcion: "Planta de hierba buena frondosa, lista para cosechar. Ideal para infusiones, mojitos, jugos y ensaladas. Prefiere media sombra y riego frecuente, sin encharcar." },
+
   { id: "monstera", nombre: "Monstera deliciosa", categoria: "interior", precio: 7990, unidad: "maceta 14 cm", imagen: "", stock: true, destacado: true,
     descripcion: "Clásica de interior, de hojas grandes y recortadas. Luz indirecta y riego moderado." },
   { id: "pothos", nombre: "Potus dorado", categoria: "interior", precio: 3990, unidad: "maceta colgante 12 cm", imagen: "", stock: true, destacado: false,
