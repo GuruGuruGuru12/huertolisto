@@ -1,0 +1,15 @@
+# Sitio Huerto Listo (huertolisto.cl)
+
+Sitio catálogo estático (HTML, CSS y JavaScript, sin servidor ni base de datos). No tiene pago en línea: el cliente arma una "lista de consulta" y la envía por WhatsApp.
+
+## Qué editar
+- `js/productos.js`
+  - `CONFIG`: número de WhatsApp (formato 569XXXXXXXX), correo, Instagram, Facebook, TikTok, días de despacho, horario, dirección de venta presencial y mapa.
+  - `CATEGORIAS`: categorías del catálogo.
+  - `PRODUCTOS`: nombre, categoría, precio, unidad, foto, stock y destacado.
+- Fotos: guárdalas en `img/productos/` (cuadradas, idealmente 800x800 px en .jpg o .webp) y pon la ruta en `imagen`, por ejemplo `"img/productos/albahaca.jpg"`. Sin foto se muestra un dibujo por categoría.
+
+## Publicar en Vercel (huertolisto.cl)
+1. En Vercel: Add New > Project > importa este repositorio. Framework Preset: "Other". No requiere comando de build.
+2. En el proyecto: Settings > Domains > agrega `huertolisto.cl` y `www.huertolisto.cl`.
+3. Si el dominio ya está en Vercel, queda conectado de inmediato. Cada cambio que se suba a `main` se publica solo.
