@@ -19,7 +19,6 @@ const CONFIG = {
   ciudad: "Santiago, Chile",
   horario: "Lunes a sábado, 10:00 a 19:00",
   direccionVentaPresencial: "Feria / punto de venta (por definir)",
-  diasDespacho: "miércoles y sábado",  // <-- días de despacho reales
   facebook: "",                     // <-- URL de Facebook (vacío = se oculta)
   tiktok: "",                       // <-- usuario de TikTok sin @ (vacío = se oculta)
   // Mapa: busca tu punto en Google Maps > Compartir > Insertar mapa, y pega aquí la URL del src

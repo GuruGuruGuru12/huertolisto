@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
-  <a href="#catalogo" class="aviso" style="display:block;text-decoration:none">🌱 Despachos <span data-config="diasDespacho"></span> · Retiro y venta presencial · Compra por WhatsApp o Instagram</a>
+  <a href="#catalogo" class="aviso" style="display:block;text-decoration:none">🌱 Retiro y venta presencial · Compra por WhatsApp o Instagram</a>
 
   <header class="cabecera">
     <div class="contenedor fila">
@@ -59,7 +59,7 @@
 
     <div class="contenedor beneficios">
       <div class="beneficio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21V11"/><path d="M12 13c-4 0-6-3-6-6 4 0 6 3 6 6zM12 11c0-4 3-6 6-6 0 4-3 6-6 6z"/></svg><div><strong>Plantas sanas</strong><span>Cultivadas con cuidado</span></div></div>
-      <div class="beneficio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><div><strong>Despacho</strong><span><span data-config="diasDespacho"></span></span></div></div>
+      <div class="beneficio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><div><strong>Compra directa</strong><span>Por WhatsApp o Instagram</span></div></div>
       <div class="beneficio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/></svg><div><strong>Venta presencial</strong><span>Retira o visítanos</span></div></div>
       <div class="beneficio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a9 9 0 1 1-4-7.5L21 4l-1 4a9 9 0 0 1 1 4z"/><path d="M8 10h8M8 14h5"/></svg><div><strong>Asesoría</strong><span>Te ayudamos a elegir</span></div></div>
     </div>
@@ -95,7 +95,6 @@
       </div>
     </section>
 
-    <div class="franja">Despachamos <span data-config="diasDespacho"></span></div>
 
     <!-- Colecciones / categorías -->
     <section id="colecciones">
@@ -148,7 +147,7 @@
         <div class="pasos">
           <div class="paso"><strong>Elige tus plantas</strong>Revisa el catálogo y agrega lo que te guste a "Mi lista", o anota el nombre de la planta.</div>
           <div class="paso"><strong>Escríbenos</strong>Envíanos tu lista por WhatsApp con un clic, o mándanos un mensaje directo en Instagram con las plantas que quieres.</div>
-          <div class="paso"><strong>Confirmamos</strong>Te respondemos con la disponibilidad, el total y las opciones de entrega: retiro, despacho o venta presencial.</div>
+          <div class="paso"><strong>Confirmamos</strong>Te respondemos con la disponibilidad, el total y dónde y cuándo retirar tu planta o encontrarnos en la venta presencial.</div>
           <div class="paso"><strong>Paga y recibe</strong>Pagas por transferencia o en efectivo al retirar, y te llevas tu planta con sus indicaciones de cuidado.</div>
         </div>
         <div class="canales">
@@ -183,7 +182,6 @@
     <section id="preguntas">
       <div class="contenedor" style="max-width:820px">
         <h2>Preguntas frecuentes</h2>
-        <details id="despacho"><summary>¿Hacen despacho?</summary><p>Sí, despachamos <span data-config="diasDespacho"></span>. El costo depende de la comuna; te lo confirmamos al responder tu consulta.</p></details>
         <details><summary>¿Puedo retirar en persona?</summary><p>Sí. Puedes retirar tu pedido o comprar directamente en nuestra venta presencial. Coordina el horario por WhatsApp.</p></details>
         <details><summary>¿Cómo pago?</summary><p>Por transferencia bancaria o en efectivo al retirar. Te enviamos los datos al confirmar tu pedido.</p></details>
         <details id="cambios"><summary>¿Qué pasa si una planta llega dañada?</summary><p>Escríbenos dentro de las 48 horas siguientes a la entrega con una foto y la reponemos o devolvemos el dinero.</p></details>
@@ -232,7 +230,7 @@
   <footer>
     <div class="contenedor fila">
       <img src="img/logo-cursiva-blanco.png" alt="Huerto Listo">
-      <div class="politicas"><a href="#despacho">Despachos</a><a href="#cambios">Cambios y devoluciones</a><a href="#contacto">Contacto</a></div>
+      <div class="politicas"><a href="#cambios">Cambios y devoluciones</a><a href="#contacto">Contacto</a></div>
       <span>© <span id="anio"></span> Huerto Listo · huertolisto.cl</span>
     </div>
   </footer>
@@ -247,7 +245,7 @@
     <div class="items" id="items"></div>
     <footer>
       <div class="total"><span>Total referencial</span><span id="total">$0</span></div>
-      <p class="nota" style="margin:0">No se cobra nada aquí. Te confirmamos stock, costo de despacho y forma de pago por WhatsApp.</p>
+      <p class="nota" style="margin:0">No se cobra nada aquí. Te confirmamos disponibilidad, retiro y forma de pago por WhatsApp.</p>
       <a class="btn btn-whatsapp" id="enviar-lista" target="_blank" rel="noopener" style="justify-content:center">Enviar lista por WhatsApp</a>
       <button class="btn btn-secundario" id="vaciar" style="justify-content:center">Vaciar lista</button>
     </footer>

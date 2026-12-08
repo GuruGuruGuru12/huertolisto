@@ -4,7 +4,7 @@ Sitio catálogo estático (HTML, CSS y JavaScript, sin servidor ni base de datos
 
 ## Qué editar
 - `js/productos.js`
-  - `CONFIG`: número de WhatsApp (formato 569XXXXXXXX), correo, Instagram, Facebook, TikTok, días de despacho, horario, dirección de venta presencial y mapa.
+  - `CONFIG`: número de WhatsApp (formato 569XXXXXXXX), correo, Instagram, Facebook, TikTok, horario, dirección de venta presencial y mapa.
   - `CATEGORIAS`: categorías del catálogo.
   - `PRODUCTOS`: nombre, categoría, precio, formato, foto, stock, destacado, íconos, descripción, usos culinarios y medicinales, y cuidados por etapa.
 - Fotos: guárdalas en `img/productos/` (verticales 3:4, idealmente 900x1200 px en .jpg) y pon la ruta en `imagen`, por ejemplo `"img/productos/albahaca.jpg"`. Sin foto se muestra un dibujo por categoría.
