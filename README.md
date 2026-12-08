@@ -6,8 +6,8 @@ Sitio catálogo estático (HTML, CSS y JavaScript, sin servidor ni base de datos
 - `js/productos.js`
   - `CONFIG`: número de WhatsApp (formato 569XXXXXXXX), correo, Instagram, Facebook, TikTok, días de despacho, horario, dirección de venta presencial y mapa.
   - `CATEGORIAS`: categorías del catálogo.
-  - `PRODUCTOS`: nombre, categoría, precio, unidad, foto, stock y destacado.
-- Fotos: guárdalas en `img/productos/` (cuadradas, idealmente 800x800 px en .jpg o .webp) y pon la ruta en `imagen`, por ejemplo `"img/productos/albahaca.jpg"`. Sin foto se muestra un dibujo por categoría.
+  - `PRODUCTOS`: nombre, categoría, precio, formato, foto, stock, destacado, íconos, descripción, usos culinarios y medicinales, y cuidados por etapa.
+- Fotos: guárdalas en `img/productos/` (verticales 3:4, idealmente 900x1200 px en .jpg) y pon la ruta en `imagen`, por ejemplo `"img/productos/albahaca.jpg"`. Sin foto se muestra un dibujo por categoría.
 
 ## Publicar en Vercel (huertolisto.cl)
 1. En Vercel: Add New > Project > importa este repositorio. Framework Preset: "Other". No requiere comando de build.

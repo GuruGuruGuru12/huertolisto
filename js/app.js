@@ -23,6 +23,27 @@
     kits: `<path d="M12 28h40v26H12z"/><path d="M10 22h44v6H10z"/><path d="M32 22v32"/><path d="M32 22c-4-8-14-8-12-2 2 4 12 2 12 2zM32 22c4-8 14-8 12-2-2 4-12 2-12 2z"/>`,
   };
   const FONDOS = { interior: "#e3ede6", exterior: "#eef0dd", almacigos: "#e5efe3", aromaticas: "#e8f0e4", frutales: "#f6e9e1", semillas: "#f3eedf", sustratos: "#efe6da", maceteros: "#f2e4d8", herramientas: "#e4ebe8", kits: "#e9eee2" };
+  Object.assign(ICONOS, { hortalizas: ICONOS.almacigos, "mini-huertos": ICONOS.kits, medicinales: ICONOS.aromaticas, suculentas: ICONOS.exterior });
+  Object.assign(FONDOS, { hortalizas: "#eef0dd", "mini-huertos": "#e9eee2", medicinales: "#e3ede6", suculentas: "#efe6da" });
+
+  /* Íconos pequeños de atributos */
+  const ATR = {
+    sol:          ["Pleno sol", `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>`],
+    semisombra:   ["Semisombra", `<path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/><circle cx="12" cy="12" r="8"/>`],
+    "riego-bajo": ["Riego bajo", `<path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/>`],
+    "riego-medio":["Riego medio", `<path d="M9 5s-4 5-4 8a4 4 0 0 0 8 0c0-3-4-8-4-8z"/><path d="M17 9s-3 3.5-3 5.5a3 3 0 0 0 6 0C20 12.5 17 9 17 9z"/>`],
+    "riego-alto": ["Riego frecuente", `<path d="M7 4s-3 4-3 6a3 3 0 0 0 6 0c0-2-3-6-3-6zM17 4s-3 4-3 6a3 3 0 0 0 6 0c0-2-3-6-3-6zM12 12s-3 4-3 6a3 3 0 0 0 6 0c0-2-3-6-3-6z"/>`],
+    culinaria:    ["Uso culinario", `<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M16 21V3c-2 1-3 4-3 7h3"/>`],
+    medicinal:    ["Uso medicinal tradicional", `<path d="M5 10h11v3a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2 2 0 0 1 0 4H16M8 4c0 1.5 1 1.5 1 3M12 4c0 1.5 1 1.5 1 3"/><path d="M4 21h14"/>`],
+    ornamental:   ["Ornamental", `<circle cx="12" cy="10" r="2.5"/><path d="M12 7.5c0-3 3-4 3-1s-3 3.5-3 3.5M12 7.5c0-3-3-4-3-1s3 3.5 3 3.5M9.5 10c-3 0-4 3-1 3s3.5-3 3.5-3M14.5 10c3 0 4 3 1 3S12 10 12 10M12 12.5V21"/>`],
+    perenne:      ["Perenne (dura varios años)", `<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>`],
+    anual:        ["De temporada", `<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>`],
+    autorriego:   ["Maceta autorregante", `<path d="M6 5h12l-1.5 11h-9z"/><path d="M5 16h14v3H5z"/><path d="M9 18h6"/>`],
+    polinizadores:["Atrae abejas", `<ellipse cx="12" cy="13" rx="4" ry="5"/><path d="M8.5 11h7M8.5 14.5h7M10 7c-3-3-6-1-4 2M14 7c3-3 6-1 4 2"/>`],
+  };
+  const atrIcono = k => ATR[k] ? `<span class="atr" title="${ATR[k][0]}" aria-label="${ATR[k][0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ATR[k][1]}</svg></span>` : "";
+  const atrFila = p => `<div class="atrs">${(p.iconos || []).map(atrIcono).join("")}</div>`;
+
   const icono = (cat, tam = 34) => `<svg viewBox="0 0 64 64" width="${tam}" height="${tam}" fill="none" stroke="${V}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[cat] || ICONOS.almacigos}</svg>`;
   const ilustracion = cat => `<svg viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(catNombre(cat))}"><rect width="64" height="64" fill="${FONDOS[cat] || "#e7efe8"}"/><g transform="translate(16 16) scale(.5)" fill="none" stroke="${V}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONOS[cat] || ICONOS.almacigos}</g></svg>`;
   const foto = p => p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" loading="lazy">` : ilustracion(p.categoria);
@@ -78,6 +99,7 @@
         <span class="categoria">${esc(catNombre(p.categoria))}</span>
         <h3>${esc(p.nombre)}</h3>
         <span class="unidad">${esc(p.unidad)}</span>
+        ${atrFila(p)}
         <span class="precio">${clp(p.precio)}</span>
         <div class="botones">
           <button class="btn-chico lleno" data-agregar="${p.id}" ${p.stock ? "" : "disabled"}>Agregar a consulta</button>
@@ -103,14 +125,26 @@
         <span class="unidad" style="color:var(--gris)">${esc(p.unidad)}</span>
         <span class="precio">${clp(p.precio)}</span>
         <p>${esc(p.descripcion)}</p>
+        <div class="atrs-ficha">${(p.iconos || []).filter(k => ATR[k]).map(k => `<span>${atrIcono(k)}${ATR[k][0]}</span>`).join("")}</div>
         ${p.stock ? `
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <div class="cantidad"><button data-menos>−</button><input id="cant" type="number" min="1" value="1" aria-label="Cantidad"><button data-mas>+</button></div>
             <button class="btn btn-primario" data-agregar-ficha="${p.id}">Agregar a consulta</button>
           </div>` : `<p><strong>Agotado por ahora.</strong> Escríbenos y te avisamos cuando vuelva.</p>`}
         <a class="btn btn-whatsapp" style="justify-content:center" target="_blank" rel="noopener" href="${waLink(`Hola Huerto Listo, quiero consultar por: ${p.nombre} (${p.unidad}) - ${clp(p.precio)}`)}">${ICONO_WA} Consultar por WhatsApp</a>
+        ${detalles(p)}
       </div>`;
     $("#ficha").classList.add("abierta"); $("#fondo").classList.add("abierto");
+  }
+  function detalles(p) {
+    const lista = arr => arr && arr.length ? `<ul>${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="nota">Esta planta es solo ornamental.</p>`;
+    const etapas = (typeof ETAPAS !== "undefined" ? ETAPAS : ["Etapa 1", "Etapa 2", "Etapa 3"]);
+    return `
+      <div class="detalles">
+        <details open><summary>${atrIcono("culinaria")} Usos culinarios</summary>${lista(p.culinario)}</details>
+        ${p.medicinal && p.medicinal.length ? `<details><summary>${atrIcono("medicinal")} Usos medicinales tradicionales</summary>${lista(p.medicinal)}<p class="nota">Información referencial de uso tradicional; no reemplaza la indicación de un profesional de la salud.</p></details>` : ""}
+        ${p.cuidados && p.cuidados.length ? `<details><summary>${atrIcono("riego-medio")} Cuidados por etapa</summary><ol class="etapas">${p.cuidados.map((c, i) => `<li><strong>${esc(etapas[i] || "")}</strong>${esc(c)}</li>`).join("")}</ol></details>` : ""}
+      </div>`;
   }
   $("#ficha").addEventListener("click", e => {
     const c = $("#cant");
