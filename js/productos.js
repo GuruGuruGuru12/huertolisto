@@ -38,19 +38,6 @@ const ETAPAS = ["Recién llegada (primeras 2 semanas)", "Crecimiento", "Madurez 
 
 const PRODUCTOS = [
   {
-    id: "hierba-buena", nombre: "Hierba buena", categoria: "aromaticas", precio: 8500,
-    unidad: "Planta adulta en maceta", imagen: "img/productos/hierba-buena.jpg", stock: true, destacado: true,
-    iconos: ["semisombra", "riego-alto", "culinaria", "medicinal", "perenne"],
-    descripcion: "Planta de hierba buena frondosa y lista para cosechar. Aroma fresco y dulce, ideal para tener a mano en la cocina o la terraza.",
-    culinario: ["Infusiones frías y calientes", "Mojitos, limonadas y jugos", "Ensaladas, tabule y salsas de yogur", "Postres con frutas y chocolate"],
-    medicinal: ["En infusión, uso tradicional para aliviar la digestión pesada y la hinchazón", "Su aroma refresca y ayuda a despejar la nariz"],
-    cuidados: [
-      "Ubícala con luz abundante pero sin sol fuerte de tarde. Riega cuando la superficie de la tierra se vea seca; no la dejes secarse por completo.",
-      "Crece rápido y se expande: si quieres que tupa, corta las puntas cada 2 a 3 semanas. Abona con humus de lombriz una vez al mes en primavera y verano.",
-      "Cosecha ramas desde arriba, sin quitar más de un tercio de la planta. Si florece, corta las flores para que siga dando hojas. En invierno puede perder hojas y rebrota en primavera."
-    ],
-  },
-  {
     id: "hierba-buena-autorriego", nombre: "Hierba buena en maceta autorregante", categoria: "aromaticas", precio: 5000,
     unidad: "Planta en crecimiento, maceta autorregante", imagen: "img/productos/hierba-buena-autoregante.jpg", stock: true, destacado: true,
     iconos: ["semisombra", "riego-alto", "autorriego", "culinaria", "medicinal", "perenne"],
