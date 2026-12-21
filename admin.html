@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel | Huerto Listo</title>
+  <link rel="icon" type="image/png" href="img/icono.png">
+  <link rel="stylesheet" href="css/admin.css?v=1">
+</head>
+<body>
+  <!-- Entrar -->
+  <main id="login" class="login" hidden>
+    <img src="img/logo-cursiva.png" alt="Huerto Listo" width="180">
+    <h1>Panel de administración</h1>
+    <form id="f-correo">
+      <label for="l-correo">Tu correo</label>
+      <input id="l-correo" type="email" required autocomplete="email" inputmode="email">
+      <button class="btn">Enviarme un código</button>
+    </form>
+    <form id="f-codigo" hidden>
+      <p>Te enviamos un correo. Escribe el código o toca el enlace que trae.</p>
+      <label for="l-codigo">Código</label>
+      <input id="l-codigo" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8">
+      <button class="btn">Entrar</button>
+      <button type="button" class="link" id="otro-correo">Usar otro correo</button>
+    </form>
+    <p id="login-msg" class="msg" role="status"></p>
+  </main>
+
+  <!-- Panel -->
+  <div id="panel" hidden>
+    <header class="barra">
+      <strong>Huerto Listo · Panel</strong>
+      <a href="/" target="_blank" rel="noopener">Ver tienda</a>
+      <button class="link" id="salir">Salir</button>
+    </header>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="pedidos" aria-selected="true">Pedidos <span class="badge" id="n-atender"></span></button>
+      <button role="tab" data-tab="productos">Productos</button>
+      <button role="tab" data-tab="agregar">Agregar</button>
+      <button role="tab" data-tab="tienda">Tienda</button>
+      <button role="tab" data-tab="metricas">Métricas</button>
+    </nav>
+
+    <section id="t-pedidos" class="tab">
+      <div class="acciones">
+        <button class="btn" data-nuevo="presencial">+ Venta presencial</button>
+        <button class="btn sec" data-nuevo="whatsapp">+ Nuevo pedido</button>
+      </div>
+      <div class="filtros">
+        <select id="p-estado" aria-label="Filtrar por estado">
+          <option value="atender">Por atender</option>
+          <option value="">Todos</option>
+        </select>
+        <input id="p-buscar" type="search" placeholder="Buscar por número, nombre, teléfono o correo" aria-label="Buscar pedidos">
+        <button class="btn sec chico" id="p-csv">Exportar CSV</button>
+      </div>
+      <div id="lista-pedidos"></div>
+    </section>
+
+    <section id="t-productos" class="tab" hidden>
+      <div class="filtros">
+        <input id="pr-buscar" type="search" placeholder="Buscar producto" aria-label="Buscar producto">
+        <select id="pr-filtro" aria-label="Filtrar productos">
+          <option value="">Todos</option>
+          <option value="destacado">Destacados</option>
+          <option value="oculto">Ocultos</option>
+          <option value="agotado">Agotados</option>
+        </select>
+      </div>
+      <div id="lista-productos"></div>
+      <div class="guardar-flotante">
+        <button class="btn" id="pr-guardar" disabled>Guardar cambios</button>
+      </div>
+    </section>
+
+    <section id="t-agregar" class="tab" hidden>
+      <h2 id="fp-titulo">Agregar producto</h2>
+      <form id="f-producto" class="form"></form>
+    </section>
+
+    <section id="t-tienda" class="tab" hidden>
+      <h2>Datos de la tienda</h2>
+      <p class="nota">Lo que cambies aquí se ve en el sitio al recargarlo.</p>
+      <form id="f-tienda" class="form"></form>
+    </section>
+
+    <section id="t-metricas" class="tab" hidden>
+      <div class="filtros">
+        <select id="m-dias" aria-label="Período">
+          <option value="7">Últimos 7 días</option>
+          <option value="30" selected>Últimos 30 días</option>
+          <option value="90">Últimos 90 días</option>
+          <option value="365">Último año</option>
+          <option value="">Todo</option>
+        </select>
+      </div>
+      <div id="metricas"></div>
+    </section>
+  </div>
+
+  <dialog id="d-pedido"><form id="f-pedido" class="form" method="dialog"></form></dialog>
+  <dialog id="d-historial"><div id="historial"></div><button class="btn sec" data-cerrar>Cerrar</button></dialog>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="js/vendor/supabase-2.120.1.js"></script>
+  <script src="js/productos.js"></script>
+  <script src="js/admin.js?v=1"></script>
+</body>
+</html>
