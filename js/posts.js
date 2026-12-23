@@ -61,7 +61,7 @@ const Posts = (() => {
     ["cierre", "Invitación a preguntar", 2, "7 · Cierre"],
   ];
   const OPCIONALES = ["precaucion"];
-  const CIERRE = "Cuéntanos qué andas buscando. Te respondemos por mensaje o WhatsApp y vemos juntos qué hay hoy.";
+  const CIERRE = "Cuéntanos qué andas buscando y vemos juntos qué hay hoy. Te respondemos por mensaje o WhatsApp.";
   const LARGO_TEXTO = 2200; // límite de Instagram
 
   // Producto del catálogo que todavía no tiene post escrito: parte con lo que ya dice su ficha
@@ -110,7 +110,8 @@ const Posts = (() => {
     if (sw / sh > w / h) { const n = sh * w / h; sx += (sw - n) / 2; sw = n; } else { const n = sw * h / w; sy += (sh - n) * foco; sh = n; }
     x.save(); x.beginPath(); x.roundRect(X, Y, w, h, r); x.clip(); x.drawImage(img, sx, sy, sw, sh, X, Y, w, h); x.restore();
   }
-  // Escribe (o solo mide, con o.medir) texto con *palabras destacadas*. Devuelve el alto usado; Y es el borde de arriba
+  let hueco = 0; // peor espacio agregado entre palabras al justificar, en espacios normales; lo usa tamano()
+  // Escribe (o solo mide, con o.medir) texto con *palabras destacadas*. Sale justificado, salvo con o.centro. Devuelve el alto usado; Y es el borde de arriba
   function escribir(x, t, X, Y, o) {
     const { s, max, color = VERDE, hi = TIERRA, fuente = nun(s), fuerte = nun(s, 700), centro = false, medir = false } = o, lh = o.lh || Math.round(s * 1.36);
     x.textAlign = "left"; x.textBaseline = "alphabetic";
@@ -121,26 +122,37 @@ const Posts = (() => {
         const partes = p.split("*").map((txt, i) => { if (i) marca = !marca; x.font = marca ? fuerte : fuente; const m = x.measureText(txt).width; w += m; return { txt, marca, m }; });
         return { partes, w };
       });
-      x.font = fuente; const esp = x.measureText(" ").width, lineas = [[]]; let ancho = 0;
+      x.font = fuente; const esp = x.measureText(" ").width, min = centro ? esp : esp * .8, lineas = [[]]; let ancho = 0;
       for (const p of palabras) {
         if (p.w > max) alto = Infinity; // una palabra sola no cabe
         const actual = lineas.at(-1);
-        if (actual.length && ancho + esp + p.w > max) { lineas.push([p]); ancho = p.w; } else { ancho += (actual.length ? esp : 0) + p.w; actual.push(p); }
+        if (actual.length && ancho + min + p.w > max) { lineas.push([p]); ancho = p.w; } else { ancho += (actual.length ? min : 0) + p.w; actual.push(p); }
       }
       for (const l of lineas) {
+        const n = l.length - 1, sobra = max - l.reduce((a, p) => a + p.w, esp * n);
+        const extra = centro || !n ? 0 : l === lineas.at(-1) ? Math.min(0, sobra / n) : sobra / n;
+        hueco = Math.max(hueco, extra / esp);
         if (!medir) {
-          let px = centro ? X + (max - l.reduce((a, p) => a + p.w, esp * (l.length - 1))) / 2 : X;
-          for (const p of l) { for (const q of p.partes) { x.font = q.marca ? fuerte : fuente; x.fillStyle = q.marca ? hi : color; x.fillText(q.txt, px, Y + alto + s); px += q.m; } px += esp; }
+          let px = centro ? X + sobra / 2 : X;
+          for (const p of l) { for (const q of p.partes) { x.font = q.marca ? fuerte : fuente; x.fillStyle = q.marca ? hi : color; x.fillText(q.txt, px, Y + alto + s); px += q.m; } px += esp + extra; }
         }
         alto += lh;
       }
     }
     return alto;
   }
-  // El tamaño más grande con el que `medir(s)` cabe en `alto`; si ni el mínimo cabe, avisa
+  // El tamaño más grande con el que `medir(s)` cabe en `alto`, achicado hasta un 15% si así el justificado queda más parejo; si ni el mínimo cabe, avisa
   function tamano(medir, alto, grande, chico, avisos, que) {
-    for (let s = grande; s >= chico; s -= 2) if (medir(s) <= alto) return s;
-    avisos.push(`${que}: el texto no cabe, acórtalo`); return chico;
+    let mejor = 0, menor = Infinity, tope = chico;
+    for (let s = grande; s >= tope; s--) {
+      hueco = 0;
+      if (medir(s) > alto) continue;
+      if (!mejor) tope = Math.max(chico, s * .85);
+      if (hueco < menor - .1) { mejor = s; menor = hueco; }
+      if (hueco <= 1) break;
+    }
+    if (!mejor) avisos.push(`${que}: el texto no cabe, acórtalo`);
+    return mejor || chico;
   }
   function logo(x, img, y = 62, w = 300) { x.drawImage(img, (W - w) / 2, y, w, w * img.height / img.width); }
   function titulo(x, t, o = {}) { escribir(x, t, M, 168, { s: 92, max: ANCHO, fuente: osw(92), fuerte: osw(92), centro: true, lh: 110, ...o }); }
@@ -157,7 +169,7 @@ const Posts = (() => {
     const T = 150, X = iconos ? M + T + 40 : M, max = W - M - X;
     const altoDe = s => ([, t]) => Math.max(iconos ? T : 0, escribir(x, t, 0, 0, { s, max, medir: true }));
     const total = s => lista.reduce((a, f) => a + altoDe(s)(f), 0) + (lista.length - 1) * 40;
-    const s = tamano(total, alto, 54, 36, avisos, que), aire = 40 + Math.min(60, Math.max(0, alto - total(s)) / lista.length);
+    const s = tamano(total, alto, iconos ? 50 : 56, 36, avisos, que), aire = 40 + Math.min(60, Math.max(0, alto - total(s)) / lista.length);
     let y = Y + Math.max(0, alto - total(s) - (aire - 40) * (lista.length - 1)) / 2;
     lista.forEach((f, i) => {
       const h = altoDe(s)(f), texto = escribir(x, f[1], 0, 0, { s, max, medir: true });
@@ -186,17 +198,16 @@ const Posts = (() => {
     },
     function gusto(x, d, r, avisos) {
       logo(x, r.logo); titulo(x, "MUCHO *GUSTO*");
-      foto(x, r.foto, d.foto, M, 320, 450, 600, 20);
-      const max = ANCHO - 450 - 44, mide = s => escribir(x, d.descripcion, 0, 0, { s, max, medir: true });
-      const s = tamano(mide, 600, 52, 36, avisos, "Presentación");
-      escribir(x, d.descripcion, M + 494, 320 + (600 - mide(s)) / 2, { s, max });
-      const b = conIcono(d.basicos), T = 200, w = 290;
+      foto(x, r.foto, d.foto, M, 310, ANCHO, 450, 20, .3);
+      const mide = s => escribir(x, d.descripcion, 0, 0, { s, max: ANCHO, medir: true }), s = tamano(mide, 250, 50, 36, avisos, "Presentación");
+      escribir(x, d.descripcion, M, 785 + (250 - mide(s)) / 2, { s, max: ANCHO });
+      const b = conIcono(d.basicos), T = 180, w = 290;
       if (b.length !== 3) avisos.push("Cuidados básicos: deben ser 3 líneas");
-      const s2 = tamano(z => Math.max(...b.map(([, t]) => escribir(x, t, 0, 0, { s: z, max: w, medir: true }))), 124, 44, 34, avisos, "Cuidados básicos");
+      const s2 = tamano(z => Math.max(...b.map(([, t]) => escribir(x, t, 0, 0, { s: z, max: w, medir: true, centro: true }))), 124, 44, 34, avisos, "Cuidados básicos");
       b.slice(0, 3).forEach(([k, t], i) => {
         const cx = M + w / 2 + i * (ANCHO - w) / 2;
-        icono(x, k, cx - T / 2, 990, T, avisos, "Cuidados básicos");
-        escribir(x, t, cx - w / 2, 1216, { s: s2, max: w, fuente: nun(s2, 600), centro: true });
+        icono(x, k, cx - T / 2, 1062, T, avisos, "Cuidados básicos");
+        escribir(x, t, cx - w / 2, 1258, { s: s2, max: w, fuente: nun(s2, 600), centro: true });
       });
     },
     function ciencia(x, d, r, avisos) {
@@ -204,7 +215,7 @@ const Posts = (() => {
       const fc = s => `italic ${nun(s, 700)}`;
       const s = tamano(z => { x.font = fc(z); return x.measureText(d.cientifico).width; }, ANCHO, 84, 44, avisos, "Nombre científico");
       escribir(x, d.cientifico, M, 340, { s, max: ANCHO + 2, fuente: fc(s), centro: true });
-      const mide = z => escribir(x, d.parentesco, 0, 0, { s: z, max: ANCHO - 60, medir: true }), s2 = tamano(mide, 200, 50, 36, avisos, "De dónde viene");
+      const mide = z => escribir(x, d.parentesco, 0, 0, { s: z, max: ANCHO - 60, medir: true, centro: true }), s2 = tamano(mide, 200, 50, 36, avisos, "De dónde viene");
       escribir(x, d.parentesco, M + 30, 490 + (200 - mide(s2)) / 2, { s: s2, max: ANCHO - 60, centro: true });
       panel(x, 750, 620);
       const mide3 = z => escribir(x, d.hallazgo, 0, 0, { s: z, max: ANCHO - 112, medir: true }), s3 = tamano(mide3, 510, 56, 36, avisos, "Qué dice la ciencia");
@@ -235,9 +246,9 @@ const Posts = (() => {
     function cierre(x, d, r, avisos) {
       logo(x, r.logo, 100, 420);
       escribir(x, "¿QUÉ PLANTAS\n*HAY DISPONIBLES?*", M - 30, 270, { s: 116, max: ANCHO + 60, fuente: osw(116), fuerte: osw(116), centro: true, lh: 146 });
-      foto(x, r.foto, d.foto, M, 640, 360, 480, 20);
-      const max = ANCHO - 404, mide = s => escribir(x, d.cierre, 0, 0, { s, max, medir: true }), s = tamano(mide, 480, 54, 36, avisos, "Cierre");
-      escribir(x, d.cierre, M + 404, 640 + (480 - mide(s)) / 2, { s, max });
+      foto(x, r.foto, d.foto, M, 590, ANCHO, 340, 20, .42);
+      const mide = s => escribir(x, d.cierre, 0, 0, { s, max: ANCHO, medir: true }), s = tamano(mide, 220, 50, 36, avisos, "Cierre");
+      escribir(x, d.cierre, M, 950 + (220 - mide(s)) / 2, { s, max: ANCHO });
       panel(x, 1190, 170, VERDE);
       escribir(x, "PREGÚNTANOS", M, 1202, { s: 62, max: ANCHO, fuente: osw(62), color: "#fff", centro: true });
       escribir(x, `${d.instagram ? "@" + d.instagram + "  ·  " : ""}huertolisto.cl`, M, 1288, { s: 38, max: ANCHO, color: "#fff", centro: true });
