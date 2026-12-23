@@ -6,24 +6,19 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Panel | Huerto Listo</title>
   <link rel="icon" type="image/png" href="img/icono.png">
-  <link rel="stylesheet" href="css/admin.css?v=1">
+  <link rel="stylesheet" href="css/admin.css?v=2">
 </head>
 <body>
   <!-- Entrar -->
   <main id="login" class="login" hidden>
     <img src="img/logo-cursiva.png" alt="Huerto Listo" width="180">
     <h1>Panel de administración</h1>
-    <form id="f-correo">
-      <label for="l-correo">Tu correo</label>
-      <input id="l-correo" type="email" required autocomplete="email" inputmode="email">
-      <button class="btn">Enviarme un código</button>
-    </form>
-    <form id="f-codigo" hidden>
-      <p>Te enviamos un correo. Escribe el código o toca el enlace que trae.</p>
-      <label for="l-codigo">Código</label>
-      <input id="l-codigo" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8">
+    <form id="f-entrar">
+      <label for="l-correo">Correo</label>
+      <input id="l-correo" type="email" required autocomplete="username" inputmode="email">
+      <label for="l-clave">Contraseña</label>
+      <input id="l-clave" type="password" required autocomplete="current-password">
       <button class="btn">Entrar</button>
-      <button type="button" class="link" id="otro-correo">Usar otro correo</button>
     </form>
     <p id="login-msg" class="msg" role="status"></p>
   </main>
@@ -33,6 +28,7 @@
     <header class="barra">
       <strong>Huerto Listo · Panel</strong>
       <a href="/" target="_blank" rel="noopener">Ver tienda</a>
+      <button class="link" id="cambiar-clave">Cambiar contraseña</button>
       <button class="link" id="salir">Salir</button>
     </header>
     <nav class="tabs" role="tablist">
@@ -102,10 +98,16 @@
 
   <dialog id="d-pedido"><form id="f-pedido" class="form" method="dialog"></form></dialog>
   <dialog id="d-historial"><div id="historial"></div><button class="btn sec" data-cerrar>Cerrar</button></dialog>
+  <dialog id="d-clave"><form id="f-clave" class="form">
+    <h2>Cambiar contraseña</h2>
+    <label for="c-nueva">Nueva contraseña (mínimo 8 caracteres)</label>
+    <input id="c-nueva" type="password" required minlength="8" autocomplete="new-password">
+    <div class="botonera"><button class="btn">Guardar</button><button type="button" class="btn sec" data-cerrar>Cancelar</button></div>
+  </form></dialog>
   <div id="toast" class="toast" role="status"></div>
 
   <script src="js/vendor/supabase-2.120.1.js"></script>
   <script src="js/productos.js"></script>
-  <script src="js/admin.js?v=1"></script>
+  <script src="js/admin.js?v=2"></script>
 </body>
 </html>

@@ -20,5 +20,5 @@ Proyecto Vercel: `huertolisto1`, conectado a este repositorio (rama `main`).
 - Datos en Supabase, proyecto "Huerto Listo" (`nmtdnhdazghegpfmxmyd`). Tablas: `productos`, `tienda` (una fila con los textos), `pedidos`, `pedido_cambios` (historial), `admins` (correos que pueden entrar). Fotos en el bucket `productos`.
 - El sitio lee productos y textos desde Supabase (`js/datos.js`). Si la base no responde, usa `js/productos.js`, que queda como respaldo y ya no es la fuente principal.
 - Pedidos y ventas se registran solo con las funciones `guardar_pedido` y `cambiar_estado`: calculan el total, descuentan el stock y lo devuelven al cancelar, y anotan el historial.
-- Agregar otro administrador (en Supabase > SQL Editor): `insert into admins values ('correo@ejemplo.cl');`
+- Se entra con correo y contraseña. Agregar otro administrador: (1) en Supabase > SQL Editor: `insert into admins values ('correo@ejemplo.cl');` (2) en Authentication > Users > Add user > Create new user, con ese correo, una contraseña temporal y "Auto Confirm User" marcado. Cada uno la cambia en el panel con "Cambiar contraseña".
 - Al cambiar `js/admin.js` o `css/admin.css`, sube el número `?v=` en `admin.html` para que el navegador no use la copia vieja.

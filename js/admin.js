@@ -38,31 +38,25 @@
     $("#panel").hidden = true; $("#login").hidden = false;
     $("#login-msg").textContent = msg; $("#login-msg").classList.toggle("error", error);
   }
-  $("#f-correo").addEventListener("submit", async e => {
+  $("#f-entrar").addEventListener("submit", async e => {
     e.preventDefault();
-    const correo = $("#l-correo").value.trim().toLowerCase();
-    const btn = $("#f-correo button"); btn.disabled = true;
-    const { error } = await sb.auth.signInWithOtp({ email: correo, options: { emailRedirectTo: location.origin + "/admin" } });
+    const btn = $("#f-entrar button"); btn.disabled = true;
+    const { error } = await sb.auth.signInWithPassword({ email: $("#l-correo").value.trim().toLowerCase(), password: $("#l-clave").value });
     btn.disabled = false;
-    // La base rechaza crear cuentas que no estén en la lista de administradores
-    if (error) return mostrarLogin(/database|signups|not allowed|no autorizado/i.test(error.message) ? "Ese correo no es administrador." : "No pudimos enviar el código: " + error.message, true);
-    $("#f-correo").hidden = true; $("#f-codigo").hidden = false; $("#l-codigo").focus();
-    mostrarLogin("");
+    if (error) return mostrarLogin(/invalid/i.test(error.message) ? "Correo o contraseña incorrectos." : "No pudimos entrar: " + error.message, true);
+    $("#l-clave").value = ""; entrarPanel();
   });
-  $("#f-codigo").addEventListener("submit", async e => {
+  $("#cambiar-clave").addEventListener("click", () => { $("#c-nueva").value = ""; $("#d-clave").showModal(); });
+  $("#f-clave").addEventListener("submit", async e => {
     e.preventDefault();
-    const { error } = await sb.auth.verifyOtp({ email: $("#l-correo").value.trim().toLowerCase(), token: $("#l-codigo").value.trim(), type: "email" });
-    if (error) return mostrarLogin("Código incorrecto o vencido. Pide uno nuevo.", true);
-    entrarPanel();
+    const { error } = await sb.auth.updateUser({ password: $("#c-nueva").value });
+    if (error) return fallo(error, "No se cambió la contraseña");
+    $("#d-clave").close(); toast("Contraseña cambiada");
   });
-  $("#otro-correo").addEventListener("click", () => { $("#f-codigo").hidden = true; $("#f-correo").hidden = false; });
   $("#salir").addEventListener("click", async () => {
     if (st.cambios.size && !confirm("Tienes cambios sin guardar. ¿Salir igual?")) return;
     st.cambios.clear(); await sb.auth.signOut(); mostrarLogin("Sesión cerrada.");
   });
-  // Entrada por el enlace del correo
-  // setTimeout: llamar a Supabase dentro de este aviso puede trabarse
-  sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && $("#panel").hidden) setTimeout(entrarPanel); });
 
   let entrando = false;
   async function entrarPanel() {
