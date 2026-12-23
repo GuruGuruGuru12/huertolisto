@@ -21,4 +21,6 @@ Proyecto Vercel: `huertolisto1`, conectado a este repositorio (rama `main`).
 - El sitio lee productos y textos desde Supabase (`js/datos.js`). Si la base no responde, usa `js/productos.js`, que queda como respaldo y ya no es la fuente principal.
 - Pedidos y ventas se registran solo con las funciones `guardar_pedido` y `cambiar_estado`: calculan el total, descuentan el stock y lo devuelven al cancelar, y anotan el historial.
 - Se entra con correo y contraseña. Agregar otro administrador: (1) en Supabase > SQL Editor: `insert into admins values ('correo@ejemplo.cl');` (2) en Authentication > Users > Add user > Create new user, con ese correo, una contraseña temporal y "Auto Confirm User" marcado. Cada uno la cambia en el panel con "Cambiar contraseña".
+- La dirección de venta presencial y el mapa se ocultan en el sitio mientras la dirección esté vacía o diga "por definir". Se editan en la pestaña Tienda.
+- Una venta presencial nueva puede corregir el stock: si figura menos de lo vendido, el panel pide confirmar y lo sube antes de registrar.
 - Al cambiar `js/admin.js` o `css/admin.css`, sube el número `?v=` en `admin.html` para que el navegador no use la copia vieja.

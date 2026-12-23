@@ -21,7 +21,9 @@
 
   let tt;
   function toast(t, error = false) {
-    const el = $("#toast"); el.textContent = t; el.classList.toggle("error", error); el.classList.add("visible");
+    const el = $("#toast");
+    ($("dialog[open]") || document.body).append(el); // un diálogo abierto tapa todo lo que está fuera de él
+    el.textContent = t; el.classList.toggle("error", error); el.classList.add("visible");
     clearTimeout(tt); tt = setTimeout(() => el.classList.remove("visible"), error ? 6000 : 2500);
   }
   // Muestra el error de Supabase en palabras simples
@@ -168,22 +170,24 @@
   $$("[data-nuevo]").forEach(b => b.addEventListener("click", () => abrirPedido(null, b.dataset.nuevo)));
   function abrirPedido(p, origen = "whatsapp", items = []) {
     const f = $("#f-pedido");
-    const ed = !!p;
-    p = p || { origen, estado: origen === "presencial" ? "entregado" : "pendiente", items, forma_pago: "efectivo", nombre: "", telefono: "", correo: "", nota: "", cupon: "", descuento: 0 };
+    const ed = !!p, rapida = !ed && origen === "presencial";
+    p = p || { origen, estado: origen === "presencial" ? "entregado" : "pendiente", items, forma_pago: rapida ? "" : "efectivo", nombre: "", telefono: "", correo: "", nota: "", cupon: "", descuento: 0 };
     const cupTipo = p.descuento ? "$" : "%", cupValor = p.descuento || "";
     const opciones = sel => `<option value="">Elige un producto…</option>` + st.productos.map(x =>
       `<option value="${esc(x.id)}" ${x.id === sel ? "selected" : ""}>${esc(x.nombre)} (${x.cantidad} disp.)</option>`).join("");
     f.dataset.id = ed ? p.id : "";
     f.innerHTML = `
       <h2>${ed ? `Editar pedido #${p.id}` : p.origen === "presencial" ? "Venta presencial" : "Nuevo pedido"}</h2>
-      <div class="doble">
-        <div><label for="pf-origen">Origen</label><select id="pf-origen">${Object.entries(ORIGENES).map(([k, v]) => `<option value="${k}" ${k === p.origen ? "selected" : ""}>${v}</option>`).join("")}</select></div>
-        ${ed ? "" : `<div><label for="pf-estado">Estado inicial</label><select id="pf-estado">${ESTADOS.slice(0, 4).map(s => `<option value="${s}" ${s === p.estado ? "selected" : ""}>${cap(s)}</option>`).join("")}</select></div>`}
-      </div>
       <fieldset><legend>Productos</legend>
         <div id="pf-items">${(p.items.length ? p.items : [{}]).map(i => filaItem(i, opciones)).join("")}</div>
         <button type="button" class="btn sec chico" id="pf-mas">+ Agregar producto</button>
       </fieldset>
+      <fieldset class="pagos"><legend>Forma de pago</legend>${PAGOS.map(s => `<label><input type="radio" name="pf-pago" value="${s}" required ${s === p.forma_pago ? "checked" : ""}> ${cap(s)}</label>`).join("")}</fieldset>
+      <details class="mas-datos" ${rapida ? "" : "open"}><summary>Más datos (cliente, descuento, nota)</summary><div class="form">
+      <div class="doble">
+        <div><label for="pf-origen">Origen</label><select id="pf-origen">${Object.entries(ORIGENES).map(([k, v]) => `<option value="${k}" ${k === p.origen ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+        ${ed ? "" : `<div><label for="pf-estado">Estado inicial</label><select id="pf-estado">${ESTADOS.slice(0, 4).map(s => `<option value="${s}" ${s === p.estado ? "selected" : ""}>${cap(s)}</option>`).join("")}</select></div>`}
+      </div>
       <div class="doble">
         <div><label for="pf-cupon">Cupón (nombre)</label><input id="pf-cupon" value="${esc(p.cupon)}" placeholder="Ej: FERIA"></div>
         <div><label for="pf-cvalor">Descuento</label><div class="item-fila" style="grid-template-columns:1fr 70px">
@@ -194,11 +198,9 @@
         <div><label for="pf-nombre">Nombre del cliente</label><input id="pf-nombre" value="${esc(p.nombre)}" autocomplete="off"></div>
         <div><label for="pf-tel">Teléfono</label><input id="pf-tel" type="tel" value="${esc(p.telefono)}" placeholder="9 1234 5678"></div>
       </div>
-      <div class="doble">
-        <div><label for="pf-correo">Correo</label><input id="pf-correo" type="email" value="${esc(p.correo)}"></div>
-        <div><label for="pf-pago">Forma de pago</label><select id="pf-pago">${PAGOS.map(s => `<option value="${s}" ${s === p.forma_pago ? "selected" : ""}>${cap(s)}</option>`).join("")}</select></div>
-      </div>
+      <div><label for="pf-correo">Correo</label><input id="pf-correo" type="email" value="${esc(p.correo)}"></div>
       <div><label for="pf-nota">Nota</label><textarea id="pf-nota">${esc(p.nota)}</textarea></div>
+      </div></details>
       ${ed ? `<div><label for="pf-motivo">Motivo del cambio (obligatorio si cambian los productos)</label><input id="pf-motivo"></div>` : ""}
       <div class="resumen" id="pf-resumen"></div>
       <div class="botonera"><button class="btn" id="pf-guardar">${ed ? "Guardar cambios" : "Registrar"}</button><button type="button" class="btn sec" data-cerrar>Cancelar</button></div>`;
@@ -207,8 +209,8 @@
   }
   const filaItem = (i, opciones) => `<div class="item-fila">
       <select data-i="id" aria-label="Producto">${opciones(i.id)}</select>
-      <input data-i="cantidad" type="number" min="1" inputmode="numeric" value="${i.cantidad || 1}" aria-label="Cantidad">
-      <input data-i="precio" type="number" min="0" inputmode="numeric" value="${i.precio ?? ""}" aria-label="Precio unitario">
+      <label>Cantidad<input data-i="cantidad" type="number" min="1" inputmode="numeric" value="${i.cantidad || 1}"></label>
+      <label>Precio c/u<input data-i="precio" type="number" min="0" inputmode="numeric" value="${i.precio ?? ""}"></label>
       <button type="button" class="link" data-quitar aria-label="Quitar producto">✕</button></div>`;
   const leerItems = () => $$("#pf-items .item-fila").map(r => ({
     id: $("[data-i=id]", r).value, cantidad: +$("[data-i=cantidad]", r).value, precio: $("[data-i=precio]", r).value === "" ? null : +$("[data-i=precio]", r).value,
@@ -233,6 +235,23 @@
     if (e.target.closest("#pf-mas")) { $("#pf-items").insertAdjacentHTML("beforeend", filaItem({}, f._opciones)); }
     if (e.target.closest("[data-quitar]")) { e.target.closest(".item-fila").remove(); calcular(); }
   });
+  // Un campo con error dentro de "Más datos" cerrado no se vería: se abre
+  $("#f-pedido").addEventListener("invalid", e => { const d = e.target.closest("details"); if (d) d.open = true; }, true);
+  // En la feria la planta está en la mano: si el stock quedó corto, lo sube a lo vendido (con confirmación)
+  async function corregirStock(items) {
+    await cargarProductos();
+    const pedido = {};
+    items.forEach(i => pedido[i.id] = (pedido[i.id] || 0) + i.cantidad);
+    const cortos = st.productos.filter(p => pedido[p.id] > p.cantidad);
+    if (!cortos.length) return true;
+    if (!confirm(`Falta stock:\n${cortos.map(p => `• ${p.nombre}: figuran ${p.cantidad} y vendes ${pedido[p.id]}`).join("\n")}\n\n¿Corregir el stock y registrar la venta?`)) return false;
+    for (const p of cortos) {
+      const { data, error } = await sb.from("productos").update({ cantidad: pedido[p.id] }).eq("id", p.id).eq("actualizado", p.actualizado).select();
+      if (error) { fallo(error, "No se corrigió el stock"); return false; }
+      if (!data.length) { toast(`El stock de ${p.nombre} cambió recién. Vuelve a tocar Registrar.`, true); return false; }
+    }
+    return true;
+  }
   $("#f-pedido").addEventListener("submit", async e => {
     e.preventDefault();
     const f = e.target, id = f.dataset.id ? +f.dataset.id : null;
@@ -242,9 +261,10 @@
       origen: $("#pf-origen").value, estado: $("#pf-estado")?.value, items,
       cupon: { nombre: $("#pf-cupon").value.trim(), tipo: $("#pf-ctipo").value, valor: +$("#pf-cvalor").value || 0 },
       nombre: $("#pf-nombre").value.trim(), telefono: $("#pf-tel").value.trim(), correo: $("#pf-correo").value.trim(),
-      nota: $("#pf-nota").value.trim(), forma_pago: $("#pf-pago").value,
+      nota: $("#pf-nota").value.trim(), forma_pago: $("[name=pf-pago]:checked", f).value,
     };
     const btn = $("#pf-guardar"); btn.disabled = true;
+    if (!id && datos.origen === "presencial" && !await corregirStock(items)) { btn.disabled = false; return; }
     const { data, error } = await sb.rpc("guardar_pedido", { p_id: id, p_datos: datos, p_motivo: $("#pf-motivo")?.value || "" });
     btn.disabled = false;
     if (error) return fallo(error, "No se guardó");
@@ -397,7 +417,7 @@
   /* ---------- Tienda ---------- */
   const CAMPOS_TIENDA = [
     ["aviso", "Aviso de la barra superior"], ["whatsapp", "WhatsApp (formato 569XXXXXXXX)"], ["horario", "Horario"],
-    ["direccionVentaPresencial", "Dirección de venta presencial"], ["ciudad", "Ciudad"], ["email", "Correo de contacto"],
+    ["direccionVentaPresencial", "Dirección de venta presencial (vacía = se oculta junto con el mapa)"], ["ciudad", "Ciudad"], ["email", "Correo de contacto"],
     ["instagram", "Instagram (sin @)"], ["facebook", "Facebook (URL, vacío = se oculta)"], ["tiktok", "TikTok (sin @, vacío = se oculta)"],
     ["mapa", "Mapa (URL de Google Maps > Compartir > Insertar mapa)"],
   ];
