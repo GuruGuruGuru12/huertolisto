@@ -42,7 +42,7 @@ nav.menu a:hover { color: var(--tierra); }
 .portada h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); }
 .portada p { font-size: 1.12rem; color: #3d4a41; max-width: 34em; }
 .portada .acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-.portada .logo-grande { justify-self: center; width: min(380px, 80%); }
+.portada-foto { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 20px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 13px 22px; font-weight: 700; text-decoration: none; border: 2px solid var(--verde); }
 .btn-primario { background: var(--verde); color: #fff; }
 .btn-primario:hover { background: var(--verde-2); border-color: var(--verde-2); }
@@ -97,7 +97,7 @@ select.orden { padding: 11px 14px; border: 1px solid var(--borde); border-radius
 .btn-chico { border-radius: 10px; padding: 9px 10px; font-weight: 700; font-size: .88rem; border: 1px solid var(--verde); background: #fff; color: var(--verde); display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
 .btn-chico.lleno { background: var(--verde); color: #fff; }
 .btn-chico.wa { background: #1f9d55; border-color: #1f9d55; color: #fff; }
-.btn-chico:disabled { opacity: .5; cursor: not-allowed; }
+.btn-chico.avisame { grid-column: 1 / -1; text-align: center; }
 .vacio { text-align: center; padding: 40px; color: var(--gris); }
 
 /* Cómo comprar */
@@ -169,7 +169,8 @@ footer img { height: 46px; }
   .btn-menu { display: block; }
   .btn-lista { margin-left: auto; }
   .portada .fila, .nosotros .fila, .contacto .fila { grid-template-columns: 1fr; }
-  .portada .logo-grande { order: -1; width: 220px; }
+  .portada .fila { gap: 24px; padding: 20px 20px 40px; }
+  .portada-foto { order: -1; aspect-ratio: 16/10; }
   .beneficios, .cats, .pasos { grid-template-columns: repeat(2, 1fr); }
   .ficha { grid-template-columns: 1fr; }
 }
@@ -193,8 +194,7 @@ footer img { height: 46px; }
 /* Bloque promo */
 .promo { background: var(--verde-claro); }
 .promo .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
-.promo-ilus { background: var(--crema); border-radius: 20px; aspect-ratio: 4/3; display: grid; place-items: center; }
-.promo-ilus img { width: 55%; }
+.promo-ilus img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; border-radius: 20px; }
 
 /* Franja despacho */
 .franja { background: var(--tierra); color: #fff; text-align: center; font-family: "Oswald", sans-serif; letter-spacing: .12em; font-size: clamp(1rem, 2.4vw, 1.4rem); padding: 18px 12px; text-transform: uppercase; }
