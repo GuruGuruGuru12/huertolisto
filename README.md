@@ -30,5 +30,6 @@ Proyecto Vercel: `huertolisto1`, conectado a este repositorio (rama `main`).
 - Textos base y fuentes: `js/posts-contenido.js`. Diseño de las láminas, calendario y pestaña: `js/posts.js`. Letras: `fonts/`.
 - Lo que se edita en el panel se guarda en la tabla `posts` de Supabase (solo administradores) y manda sobre los textos base.
 - Un producto nuevo aparece solo en el calendario como "Le faltan textos" hasta completar su ciencia y su dato curioso. Un producto oculto no sale.
+- Cuidados básicos y Cuidados llevan un ícono por línea, escrito así: `sol: le encanta el sol`. Los nombres de los íconos salen en el panel y se dibujan en `ICONOS` (`js/posts.js`).
 - Prueba: `node pruebas/posts.test.js`.
 - Al cambiar `js/posts.js` o `js/posts-contenido.js`, sube su `?v=` en `admin.html`.

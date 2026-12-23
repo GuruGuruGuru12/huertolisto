@@ -20,30 +20,55 @@ const Posts = (() => {
   const ordenar = lista => [...lista].sort((a, b) => (a.publicado || "").localeCompare(b.publicado || "") || a.orden - b.orden);
   const fechaLarga = s => new Date(s + "T12:00:00Z").toLocaleDateString("es-CL", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 
+  const VERDE = "#163a24", TIERRA = "#96602c", CREMA = "#f7f4ec", CLARO = "#e7efe8", LINEA = "#cfdbd1", OCRE = "#e3b57c";
+
+  /* ---------- Íconos de cuidados (trazos en una caja de 24x24) ---------- */
+  const gotas = llenas => [4.5, 12, 19.5].map((cx, i) => [`M${cx} 6.5c2 2.6 3.3 4.6 3.3 6.9a3.3 3.3 0 0 1-6.6 0c0-2.3 1.3-4.3 3.3-6.9Z`, i < llenas, VERDE]);
+  const ICONOS = { // cada trazo: [dibujo, ¿relleno?, color del relleno]
+    "sol": [["M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z", true], ["M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"]],
+    "semisombra": [["M8.5 2.5v1.8M2.5 8.5h1.8M4.3 4.3l1.2 1.2M12.7 4.3l-1.2 1.2M5.6 11.3a3.6 3.6 0 1 1 6.3-3"], ["M9 20h8a3.6 3.6 0 0 0 .6-7.1A5.2 5.2 0 0 0 7.6 14 3.1 3.1 0 0 0 9 20Z", true]],
+    "poca agua": gotas(1), "agua": gotas(2), "mucha agua": gotas(3),
+    "poda": [["M8.5 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM8.5 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM8.1 8.4 20.5 17M8.1 15.6 20.5 7"]],
+    "cosecha": [["M4 11h16l-1.7 9H5.7Z", true], ["M7.5 11a4.5 4.5 0 0 1 9 0"]],
+    "maceta": [["M5.5 11h13L17 20.5H7Z", true], ["M4.5 7.5h15V11h-15Z"]],
+    "plato": [["M7 8h10l-1.3 8.5H8.3ZM6 4.5h12V8H6Z"], ["M2.5 16.5h19c-.4 2.5-2 4-4.5 4H7c-2.5 0-4.1-1.5-4.5-4Z", true]],
+    "abono": [["M12 20.5V11M5 20.5h14"], ["M12 14c-4.2 0-6.5-2.2-6.5-6.5C9.8 7.5 12 9.8 12 14ZM12 11c0-4 2.2-6.5 6.5-6.5C18.5 8.7 16.2 11 12 11Z", true]],
+    "frio": [["M12 2.8v18.4M4 7.4l16 9.2M20 7.4 4 16.6M9.3 4.5 12 7l2.7-2.5M9.3 19.5 12 17l2.7 2.5M4 11l3.4-1.6L7 5.7M20 13l-3.4 1.6.4 3.7M20 11l-3.4-1.6.4-3.7M4 13l3.4 1.6-.4 3.7"]],
+    "calor": [["M9.8 13.5V5a2.2 2.2 0 1 1 4.4 0v8.5a4.3 4.3 0 1 1-4.4 0Z"], ["M14 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z", true], ["M12 15V8"]],
+    "viento": [["M3 9h10.5A2.7 2.7 0 1 0 10.8 6.3M3 13h15a2.7 2.7 0 1 1-2.7 2.7M3 17h7.5"]],
+    "tutor": [["M12 2.8v18.2M6 21h12M9 16.5c-3-1-3-4 3-5s6-4 3-5.5"], ["M15 6c.2-2.2 1.7-3.3 4-3.3 0 2.3-1.5 3.6-4 3.3ZM7.6 14c-2.2.4-3.6-.6-4-2.8 2.3-.3 3.7.7 4 2.8Z", true]],
+    "flor": [["M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z", true], ["M9.7 9.5a3.3 3.3 0 1 1 4.6 0M14.5 9.7a3.3 3.3 0 1 1 0 4.6M14.3 14.5a3.3 3.3 0 1 1-4.6 0M9.5 14.3a3.3 3.3 0 1 1 0-4.6"]],
+    "tiempo": [["M4 5.5h16v15H4ZM8 3v4.5M16 3v4.5M4 10h16"], ["M12 18.5c-2.3-1.6-3.3-2.6-3.3-3.9a1.7 1.7 0 0 1 3.3-.6 1.7 1.7 0 0 1 3.3.6c0 1.3-1 2.3-3.3 3.9Z", true]],
+  };
+  const sinTilde = t => t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const AYUDA_ICONOS = `Uno por línea, así: sol: le encanta el sol. Íconos: ${Object.keys(ICONOS).join(", ")}`;
+  // "ícono: texto" por línea
+  const conIcono = t => frases(t).map(l => { const i = l.indexOf(":"); return i < 0 ? ["", l] : [sinTilde(l.slice(0, i)), l.slice(i + 1).trim()]; });
+  const frases = t => String(t).split("\n").map(l => l.trim()).filter(Boolean);
+
   /* ---------- Campos ---------- */
   const CAMPOS = [ // [clave, título, filas, lámina, ayuda]
     ["nombre", "Nombre de la planta", 1, "1 · Portada"],
-    ["descripcion", "Descripción", 3, "2 · Cómo es"],
-    ["ficha", "Ficha técnica (4 líneas)", 4, "2 · Cómo es", "Una por línea, así: Luz: pleno sol"],
+    ["descripcion", "Presentación", 3, "2 · Mucho gusto"],
+    ["basicos", "Cuidados básicos (3 líneas)", 3, "2 · Mucho gusto", AYUDA_ICONOS],
     ["cientifico", "Nombre científico", 1, "3 · Ciencia"],
-    ["familia", "Familia", 1, "3 · Ciencia"],
-    ["origen", "Origen", 1, "3 · Ciencia"],
+    ["parentesco", "De dónde viene", 2, "3 · Ciencia"],
     ["hallazgo", "Qué dice la ciencia", 4, "3 · Ciencia", "Con una fuente confiable, que se nombra en el texto de la publicación"],
-    ["usos", "Usos", 4, "4 · Usos", "Uno por línea, así: Al horno: con papas y pollo"],
+    ["usos", "Usos", 4, "4 · Usos", "Una frase por línea"],
     ["precaucion", "Precaución (opcional)", 2, "4 · Usos"],
-    ["cuidados", "Cuidados", 5, "5 · Cuidados", "Uno por línea, así: Riego: cuando la tierra esté seca"],
+    ["cuidados", "Cuidados", 5, "5 · Cuidados", AYUDA_ICONOS],
     ["dato", "Dato curioso", 3, "6 · Dato curioso"],
     ["cierre", "Invitación a preguntar", 2, "7 · Cierre"],
   ];
   const OPCIONALES = ["precaucion"];
-  const CIERRE = "Escríbenos por mensaje directo o WhatsApp y te contamos qué tenemos hoy.";
+  const CIERRE = "Cuéntanos qué andas buscando. Te respondemos por mensaje o WhatsApp y vemos juntos qué hay hoy.";
   const LARGO_TEXTO = 2200; // límite de Instagram
 
   // Producto del catálogo que todavía no tiene post escrito: parte con lo que ya dice su ficha
   const desdeProducto = p => ({
-    id: p.id, productos: [p.id], nombre: p.nombre, descripcion: p.descripcion, ficha: "", cientifico: "", familia: "", origen: "", hallazgo: "",
+    id: p.id, productos: [p.id], nombre: p.nombre, descripcion: p.descripcion, basicos: "", cientifico: "", parentesco: "", hallazgo: "",
     usos: p.culinario.join("\n"), precaucion: "", cuidados: p.cuidados.filter(Boolean).join("\n"), dato: "",
-    texto: `${p.nombre} 🌿\n\n${p.descripcion}\n\n¿Quieren saber qué plantas tenemos disponibles? Escríbannos por mensaje o entren al link en la bio.\n\n#HuertoListo #HuertoEnCasa #SantiagoDeChile`,
+    texto: `${p.nombre} 🌿\n\n${p.descripcion}\n\n¿Quieren saber qué plantas tenemos disponibles? Escríbannos, nos encanta conversar de plantas. También pueden mirar el link en la bio.\n\n#HuertoListo #HuertoEnCasa #SantiagoDeChile`,
   });
   // Un post por planta con al menos un producto visible en la tienda
   function armarPlantas(contenido, productos, filas) {
@@ -61,7 +86,6 @@ const Posts = (() => {
 
   /* ---------- Láminas (1080x1440; lo importante queda dentro de un recorte 4:5) ---------- */
   const W = 1080, H = 1440, M = 72, ANCHO = W - 2 * M;
-  const VERDE = "#163a24", TIERRA = "#96602c", CREMA = "#f7f4ec", CLARO = "#e7efe8", LINEA = "#cfdbd1", OCRE = "#e3b57c";
   // Zona útil [x, y, ancho, alto] de las fotos del catálogo que traen bandas borrosas
   const RECORTES = {
     "img/productos/oregano.jpg": [.09, 0, .82, 1], "img/productos/romero.jpg": [.09, 0, .82, 1],
@@ -118,21 +142,29 @@ const Posts = (() => {
     for (let s = grande; s >= chico; s -= 2) if (medir(s) <= alto) return s;
     avisos.push(`${que}: el texto no cabe, acórtalo`); return chico;
   }
-  const lineas = t => String(t).split("\n").map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf(":"); return i > 0 && i < 32 ? [l.slice(0, i), l.slice(i + 1).trim()] : ["", l]; });
   function logo(x, img, y = 62, w = 300) { x.drawImage(img, (W - w) / 2, y, w, w * img.height / img.width); }
   function titulo(x, t, o = {}) { escribir(x, t, M, 168, { s: 92, max: ANCHO, fuente: osw(92), fuerte: osw(92), centro: true, lh: 110, ...o }); }
-  // Lista de "Título: texto" con una línea fina entre filas, repartida en el alto disponible
-  function filas(x, lista, Y, alto, avisos, que) {
-    const fila = (s, [t, d], y, medir) => {
-      const a = t ? escribir(x, t.toUpperCase(), M, y, { s, max: ANCHO, fuente: osw(s), fuerte: osw(s), color: TIERRA, medir }) : 0;
-      return a + escribir(x, d.charAt(0).toUpperCase() + d.slice(1), M, y + a, { s, max: ANCHO, medir });
-    };
-    const total = s => lista.reduce((a, f) => a + fila(s, f, 0, true), 0) + (lista.length - 1) * 44;
-    const s = tamano(total, alto, 58, 34, avisos, que), aire = 44 + Math.min(50, Math.max(0, alto - total(s)) / lista.length);
-    let y = Y;
+  function icono(x, clave, X, Y, t, avisos, que) { // en un círculo de diámetro t
+    x.fillStyle = CLARO; x.beginPath(); x.arc(X + t / 2, Y + t / 2, t / 2, 0, 7); x.fill();
+    if (!ICONOS[clave]) return avisos.push(clave ? `${que}: no existe el ícono "${clave}"` : `${que}: falta el ícono al inicio de una línea`);
+    x.save(); x.translate(X + t * .2, Y + t * .2); x.scale(t * .6 / 24, t * .6 / 24);
+    x.strokeStyle = VERDE; x.lineWidth = 1.5; x.lineCap = x.lineJoin = "round";
+    for (const [d, lleno, color = TIERRA] of ICONOS[clave]) { const p = new Path2D(d); x.fillStyle = color; if (lleno) x.fill(p); x.stroke(p); }
+    x.restore();
+  }
+  // Frases repartidas en el alto disponible, con su ícono a la izquierda si `iconos`
+  function filas(x, lista, Y, alto, avisos, que, iconos) {
+    const T = 150, X = iconos ? M + T + 40 : M, max = W - M - X;
+    const altoDe = s => ([, t]) => Math.max(iconos ? T : 0, escribir(x, t, 0, 0, { s, max, medir: true }));
+    const total = s => lista.reduce((a, f) => a + altoDe(s)(f), 0) + (lista.length - 1) * 40;
+    const s = tamano(total, alto, 54, 36, avisos, que), aire = 40 + Math.min(60, Math.max(0, alto - total(s)) / lista.length);
+    let y = Y + Math.max(0, alto - total(s) - (aire - 40) * (lista.length - 1)) / 2;
     lista.forEach((f, i) => {
-      y += fila(s, f, y);
-      if (i < lista.length - 1) { x.fillStyle = LINEA; x.fillRect(M, y + aire / 2, ANCHO, 2); y += aire; }
+      const h = altoDe(s)(f), texto = escribir(x, f[1], 0, 0, { s, max, medir: true });
+      if (iconos) icono(x, f[0], M, y + (h - T) / 2, T, avisos, que);
+      else if (i) { x.fillStyle = LINEA; x.fillRect(M, y - aire / 2, 120, 4); }
+      escribir(x, f[1], X, y + (h - texto) / 2, { s, max });
+      y += h + aire;
     });
   }
   const panel = (x, Y, h, color = CLARO) => { x.fillStyle = color; x.beginPath(); x.roundRect(M, Y, ANCHO, h, 20); x.fill(); };
@@ -152,52 +184,45 @@ const Posts = (() => {
       let c = 68; do { x.font = `italic ${nun(c, 600)}`; c -= 2; } while (x.measureText(d.cientifico).width > 760 && c > 30);
       x.fillText(d.cientifico, 0, 0); x.restore();
     },
-    function comoEs(x, d, r, avisos) {
-      logo(x, r.logo); titulo(x, "CÓMO *ES*");
-      foto(x, r.foto, d.foto, M, 330, 420, 560, 20);
-      const max = ANCHO - 420 - 44, mide = s => escribir(x, d.descripcion, 0, 0, { s, max, medir: true });
-      const s = tamano(mide, 560, 48, 34, avisos, "Cómo es, descripción");
-      escribir(x, d.descripcion, M + 464, 330 + (560 - mide(s)) / 2, { s, max });
-      const f = lineas(d.ficha).slice(0, 4), w = ANCHO / 2 - 22;
-      if (lineas(d.ficha).length > 4) avisos.push("Cómo es: la ficha técnica muestra solo 4 líneas");
-      const s2 = tamano(z => Math.max(...f.map(([, v]) => escribir(x, v, 0, 0, { s: z, max: w, medir: true }))), 116, 42, 32, avisos, "Cómo es, ficha técnica");
-      f.forEach(([t, v], i) => {
-        const X = M + (i % 2) * (w + 44), Y = 940 + (i >> 1) * 220;
-        x.fillStyle = LINEA; x.fillRect(X, Y, w, 2);
-        escribir(x, t.toUpperCase(), X, Y + 16, { s: 38, max: w, fuente: osw(38), color: TIERRA });
-        escribir(x, v.charAt(0).toUpperCase() + v.slice(1), X, Y + 74, { s: s2, max: w });
+    function gusto(x, d, r, avisos) {
+      logo(x, r.logo); titulo(x, "MUCHO *GUSTO*");
+      foto(x, r.foto, d.foto, M, 320, 450, 600, 20);
+      const max = ANCHO - 450 - 44, mide = s => escribir(x, d.descripcion, 0, 0, { s, max, medir: true });
+      const s = tamano(mide, 600, 52, 36, avisos, "Presentación");
+      escribir(x, d.descripcion, M + 494, 320 + (600 - mide(s)) / 2, { s, max });
+      const b = conIcono(d.basicos), T = 200, w = 290;
+      if (b.length !== 3) avisos.push("Cuidados básicos: deben ser 3 líneas");
+      const s2 = tamano(z => Math.max(...b.map(([, t]) => escribir(x, t, 0, 0, { s: z, max: w, medir: true }))), 124, 44, 34, avisos, "Cuidados básicos");
+      b.slice(0, 3).forEach(([k, t], i) => {
+        const cx = M + w / 2 + i * (ANCHO - w) / 2;
+        icono(x, k, cx - T / 2, 990, T, avisos, "Cuidados básicos");
+        escribir(x, t, cx - w / 2, 1216, { s: s2, max: w, fuente: nun(s2, 600), centro: true });
       });
     },
     function ciencia(x, d, r, avisos) {
-      logo(x, r.logo); titulo(x, "SU *CIENCIA*");
+      logo(x, r.logo); titulo(x, "UN POCO DE *CIENCIA*");
       const fc = s => `italic ${nun(s, 700)}`;
-      const s = tamano(z => { x.font = fc(z); return x.measureText(d.cientifico).width; }, ANCHO, 84, 44, avisos, "Ciencia, nombre científico");
+      const s = tamano(z => { x.font = fc(z); return x.measureText(d.cientifico).width; }, ANCHO, 84, 44, avisos, "Nombre científico");
       escribir(x, d.cientifico, M, 340, { s, max: ANCHO + 2, fuente: fc(s), centro: true });
-      const w = ANCHO / 2 - 22, celdas = [["FAMILIA", d.familia], ["ORIGEN", d.origen]];
-      const s2 = tamano(z => Math.max(...celdas.map(([, v]) => escribir(x, v, 0, 0, { s: z, max: w, medir: true }))), 170, 42, 32, avisos, "Ciencia, familia y origen");
-      celdas.forEach(([t, v], i) => {
-        const X = M + i * (w + 44); x.fillStyle = LINEA; x.fillRect(X, 500, w, 2);
-        escribir(x, t, X, 516, { s: 38, max: w, fuente: osw(38), color: TIERRA });
-        escribir(x, v, X, 574, { s: s2, max: w });
-      });
-      panel(x, 780, 590);
-      escribir(x, "¿QUÉ DICE LA CIENCIA?", M + 48, 822, { s: 46, max: ANCHO - 96, fuente: osw(46) });
-      const mide = z => escribir(x, d.hallazgo, 0, 0, { s: z, max: ANCHO - 96, medir: true }), s3 = tamano(mide, 410, 50, 34, avisos, "Ciencia, hallazgo");
-      escribir(x, d.hallazgo, M + 48, 910 + (410 - mide(s3)) / 2, { s: s3, max: ANCHO - 96 });
+      const mide = z => escribir(x, d.parentesco, 0, 0, { s: z, max: ANCHO - 60, medir: true }), s2 = tamano(mide, 200, 50, 36, avisos, "De dónde viene");
+      escribir(x, d.parentesco, M + 30, 490 + (200 - mide(s2)) / 2, { s: s2, max: ANCHO - 60, centro: true });
+      panel(x, 750, 620);
+      const mide3 = z => escribir(x, d.hallazgo, 0, 0, { s: z, max: ANCHO - 112, medir: true }), s3 = tamano(mide3, 510, 56, 36, avisos, "Qué dice la ciencia");
+      escribir(x, d.hallazgo, M + 56, 805 + (510 - mide3(s3)) / 2, { s: s3, max: ANCHO - 112 });
     },
     function usos(x, d, r, avisos) {
-      logo(x, r.logo); titulo(x, "CÓMO *SE USA*");
+      logo(x, r.logo); titulo(x, "PARA *DISFRUTAR*");
       let fin = 1370;
       if (d.precaucion.trim()) {
-        const t = `*Precaución:* ${d.precaucion}`, h = escribir(x, t, 0, 0, { s: 34, max: ANCHO - 80, medir: true }) + 60;
+        const t = `*Precaución:* ${d.precaucion}`, h = escribir(x, t, 0, 0, { s: 38, max: ANCHO - 80, medir: true }) + 60;
         if (h > 420) avisos.push("Usos, precaución: el texto no cabe, acórtalo");
-        fin -= h; panel(x, fin, h); escribir(x, t, M + 40, fin + 28, { s: 34, max: ANCHO - 80 }); fin -= 50;
+        fin -= h; panel(x, fin, h); escribir(x, t, M + 40, fin + 28, { s: 38, max: ANCHO - 80 }); fin -= 50;
       }
-      filas(x, lineas(d.usos), 340, fin - 340, avisos, "Usos");
+      filas(x, frases(d.usos).map(t => ["", t]), 340, fin - 340, avisos, "Usos");
     },
     function cuidados(x, d, r, avisos) {
-      logo(x, r.logo); titulo(x, "CÓMO *CUIDARLA*");
-      filas(x, lineas(d.cuidados), 340, 1030, avisos, "Cuidados");
+      logo(x, r.logo); titulo(x, "CÓMO *REGALONEARLA*");
+      filas(x, conIcono(d.cuidados), 340, 1030, avisos, "Cuidados", true);
     },
     function dato(x, d, r, avisos) {
       x.fillStyle = VERDE; x.fillRect(0, 0, W, H);
@@ -383,5 +408,5 @@ const Posts = (() => {
     });
     return { cargar, sucio };
   }
-  return { crear, fechas, ordenar, armarPlantas, lineas };
+  return { crear, fechas, ordenar, armarPlantas, conIcono, ICONOS };
 })();

@@ -14,6 +14,7 @@ assert.equal(todas.length, 12);
 assert.deepEqual(todas.filter(p => p.falta.length), []);
 assert.deepEqual(PRODUCTOS.filter(p => !POSTS.some(c => c.productos.includes(p.id))), []); // ningún producto sin post
 assert.ok(POSTS.every(c => c.texto.length <= 2200 && c.texto.match(/#/g).length === 4 && c.fuente));
+assert.ok(POSTS.every(c => Posts.conIcono(c.basicos).length === 3 && [...Posts.conIcono(c.basicos), ...Posts.conIcono(c.cuidados)].every(([k, t]) => Posts.ICONOS[k] && t)));
 
 const nuevo = { ...PRODUCTOS[0], id: "menta" };
 const r = Posts.armarPlantas(POSTS, [{ ...PRODUCTOS.find(p => p.id === "romero"), oculto: true }, nuevo], new Map([["menta", { contenido: { dato: "x" }, actualizado: "v" }]]));
