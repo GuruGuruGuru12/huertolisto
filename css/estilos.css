@@ -28,7 +28,7 @@ h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: .5px; }
 /* Encabezado */
 header.cabecera { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--borde); }
 .cabecera .fila { display: flex; align-items: center; gap: 20px; height: 76px; }
-.marca img { height: 40px; width: auto; }
+.marca img { height: 64px; width: auto; }
 nav.menu { display: flex; gap: 22px; margin-left: auto; }
 nav.menu a { text-decoration: none; font-weight: 600; color: var(--verde); font-size: .97rem; }
 nav.menu a:hover { color: var(--tierra); }
@@ -127,7 +127,7 @@ details p { margin: 8px 0 0; color: #3d4a41; }
 
 footer { background: #0f2919; color: #cfdcd2; font-size: .9rem; padding: 26px 0; }
 footer .fila { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
-footer img { height: 36px; }
+footer img { height: 46px; }
 
 /* Ficha (modal) y lista lateral */
 .fondo { position: fixed; inset: 0; background: rgba(10, 25, 15, .5); z-index: 60; display: none; }
@@ -179,7 +179,7 @@ footer img { height: 36px; }
   .grilla { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .producto .botones { grid-template-columns: 1fr; }
   .btn-lista .txt { display: none; }
-  .marca img { height: 32px; }
+  .marca img { height: 46px; }
 }
 
 /* Carrusel destacados */
