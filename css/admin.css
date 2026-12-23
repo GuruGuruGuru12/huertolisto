@@ -1,3 +1,8 @@
+/* Letras de las láminas de Instagram (js/posts.js las dibuja en un canvas) */
+@font-face { font-family: Oswald; font-weight: 600; src: url(../fonts/oswald-600.woff2) format("woff2"); }
+@font-face { font-family: Nunito; font-weight: 500; src: url(../fonts/nunito-500.woff2) format("woff2"); }
+@font-face { font-family: Nunito; font-weight: 600; src: url(../fonts/nunito-600.woff2) format("woff2"); }
+@font-face { font-family: Nunito; font-weight: 700; src: url(../fonts/nunito-700.woff2) format("woff2"); }
 :root {
   --verde: #163a24; --verde-2: #2f5d3e; --verde-claro: #e7efe8; --crema: #f7f4ec; --tierra: #b5793f;
   --texto: #1f2a22; --gris: #5f6e63; --borde: #dde5de; --rojo: #b42318; --radio: 12px;
@@ -96,6 +101,18 @@ table { width: 100%; border-collapse: collapse; background: #fff; border-radius:
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borde); font-size: .92rem; }
 td.n, th.n { text-align: right; }
 
+/* Posts */
+.laminas { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 0 12px; min-height: 120px; }
+.laminas img { flex: none; width: min(270px, 70vw); height: auto; border-radius: 8px; border: 1px solid var(--borde); scroll-snap-align: start; }
+.post-form { margin: 20px 0 28px; }
+.post-form .nota { margin: 4px 0 0; }
+.agenda { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; }
+.agenda li + li { border-top: 1px solid var(--borde); }
+.agenda button { display: grid; grid-template-columns: 13.5em 1fr auto; gap: 2px 12px; width: 100%; min-height: 48px; padding: 10px 14px; border: 0; background: none; color: var(--texto); text-align: left; align-items: center; cursor: pointer; }
+.agenda button:hover, .agenda [aria-current] { background: var(--verde-claro); }
+.agenda button:focus-visible { outline-offset: -3px; }
+.agenda span, .agenda small { color: var(--gris); font-size: .9rem; }
+
 .toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); background: var(--texto); color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 92vw; z-index: 50; }
 .toast.visible { opacity: 1; }
 .toast.error { background: var(--rojo); }
@@ -106,4 +123,6 @@ dialog .toast { top: 16px; bottom: auto; width: max-content; }
   .item-fila { grid-template-columns: 1fr 1fr 36px; }
   .item-fila [data-i=id] { grid-column: 1 / -1; }
   .barra a { display: none; }
+  .agenda button { grid-template-columns: 1fr auto; }
+  .agenda span { grid-column: 1 / -1; }
 }

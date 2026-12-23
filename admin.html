@@ -7,7 +7,7 @@
   <title>Panel | Huerto Listo</title>
   <link rel="icon" type="image/png" href="img/favicon-48.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/admin.css?v=3">
+  <link rel="stylesheet" href="css/admin.css?v=4">
 </head>
 <body>
   <!-- Entrar -->
@@ -36,6 +36,7 @@
       <button role="tab" data-tab="pedidos" aria-selected="true">Pedidos <span class="badge" id="n-atender"></span></button>
       <button role="tab" data-tab="productos">Productos</button>
       <button role="tab" data-tab="agregar">Agregar</button>
+      <button role="tab" data-tab="posts">Posts</button>
       <button role="tab" data-tab="tienda">Tienda</button>
       <button role="tab" data-tab="metricas">Métricas</button>
     </nav>
@@ -77,6 +78,8 @@
       <form id="f-producto" class="form"></form>
     </section>
 
+    <section id="t-posts" class="tab" hidden><div id="posts"></div></section>
+
     <section id="t-tienda" class="tab" hidden>
       <h2>Datos de la tienda</h2>
       <p class="nota">Lo que cambies aquí se ve en el sitio al recargarlo.</p>
@@ -109,6 +112,8 @@
 
   <script src="js/vendor/supabase-2.120.1.js"></script>
   <script src="js/productos.js"></script>
-  <script src="js/admin.js?v=4"></script>
+  <script src="js/posts-contenido.js?v=1"></script>
+  <script src="js/posts.js?v=1"></script>
+  <script src="js/admin.js?v=5"></script>
 </body>
 </html>

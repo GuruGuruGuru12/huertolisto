@@ -24,3 +24,11 @@ Proyecto Vercel: `huertolisto1`, conectado a este repositorio (rama `main`).
 - La dirección de venta presencial y el mapa se ocultan en el sitio mientras la dirección esté vacía o diga "por definir". Se editan en la pestaña Tienda.
 - Una venta presencial nueva puede corregir el stock: si figura menos de lo vendido, el panel pide confirmar y lo sube antes de registrar.
 - Al cambiar `js/admin.js` o `css/admin.css`, sube el número `?v=` en `admin.html` para que el navegador no use la copia vieja.
+
+## Posts de Instagram (pestaña Posts del panel)
+- Cada martes y viernes toca una planta. El panel arma 7 láminas (1080x1440) y el texto; se descargan o comparten y se suben a mano. Al tocar "Marcar como publicado" pasa la siguiente, y al terminar todas vuelve a la que lleva más tiempo sin salir.
+- Textos base y fuentes: `js/posts-contenido.js`. Diseño de las láminas, calendario y pestaña: `js/posts.js`. Letras: `fonts/`.
+- Lo que se edita en el panel se guarda en la tabla `posts` de Supabase (solo administradores) y manda sobre los textos base.
+- Un producto nuevo aparece solo en el calendario como "Le faltan textos" hasta completar su ciencia y su dato curioso. Un producto oculto no sale.
+- Prueba: `node pruebas/posts.test.js`.
+- Al cambiar `js/posts.js` o `js/posts-contenido.js`, sube su `?v=` en `admin.html`.

@@ -30,6 +30,8 @@
   const fallo = (e, accion) => { console.error(e); toast(`${accion}: ${e?.message || e}`, true); };
 
   const st = { pedidos: [], productos: [], cambios: new Map(), tienda: null };
+  const posts = Posts.crear({ sb, $, esc, toast, fallo, productos: () => st.productos, tienda: () => st.tienda?.datos });
+  const sinGuardar = () => st.cambios.size > 0 || posts.sucio();
 
   /* ---------- Entrar ---------- */
   async function iniciar() {
@@ -56,7 +58,7 @@
     $("#d-clave").close(); toast("Contraseña cambiada");
   });
   $("#salir").addEventListener("click", async () => {
-    if (st.cambios.size && !confirm("Tienes cambios sin guardar. ¿Salir igual?")) return;
+    if (sinGuardar() && !confirm("Tienes cambios sin guardar. ¿Salir igual?")) return;
     st.cambios.clear(); await sb.auth.signOut(); mostrarLogin("Sesión cerrada.");
   });
 
@@ -78,10 +80,11 @@
     $$(".tabs [data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
     $$(".tab").forEach(s => s.hidden = s.id !== "t-" + b.dataset.tab);
     if (b.dataset.tab === "metricas") cargarMetricas();
+    if (b.dataset.tab === "posts") posts.cargar();
     if (b.dataset.tab === "agregar" && !$("#f-producto").dataset.id) formProducto(null);
   });
   const irA = tab => $(`.tabs [data-tab="${tab}"]`).click();
-  addEventListener("beforeunload", e => { if (st.cambios.size) { e.preventDefault(); e.returnValue = ""; } });
+  addEventListener("beforeunload", e => { if (sinGuardar()) { e.preventDefault(); e.returnValue = ""; } });
   document.addEventListener("click", e => { if (e.target.closest("[data-cerrar]")) e.target.closest("dialog").close(); });
 
   /* ---------- Pedidos ---------- */
