@@ -287,7 +287,7 @@
       <article class="tarjeta prod ${st.cambios.has(p.id) ? "sucio" : ""}" data-prod="${esc(p.id)}">
         ${p.imagen ? `<img src="${esc(p.imagen)}" alt="" loading="lazy">` : `<span class="sinfoto"></span>`}
         <div><strong>${esc(p.nombre)}</strong><div class="nota">${esc(p.unidad)}</div>
-          <div class="botonera"><button class="btn sec chico" data-editar-prod>Editar</button><button class="btn sec chico" data-vendi>Vendí 1</button></div></div>
+          <div class="botonera"><button class="btn sec chico" data-editar-prod>Editar</button><button class="btn sec chico" data-vendi>Vendí 1</button><button class="btn peligro chico" data-borrar-prod aria-label="Eliminar ${esc(p.nombre)}">Eliminar</button></div></div>
         <div class="campos">
           <div><label>Precio</label><input type="number" min="0" inputmode="numeric" data-campo="precio" value="${p.precio}" aria-label="Precio de ${esc(p.nombre)}"></div>
           <div><label>Cantidad</label><input type="number" min="0" inputmode="numeric" data-campo="cantidad" value="${p.cantidad}" aria-label="Cantidad de ${esc(p.nombre)}"></div>
@@ -312,6 +312,7 @@
     const card = e.target.closest("[data-prod]"); if (!card) return;
     const p = st.productos.find(x => x.id === card.dataset.prod);
     if (e.target.closest("[data-editar-prod]")) { formProducto(p); irA("agregar"); }
+    if (e.target.closest("[data-borrar-prod]")) borrarProducto(p.id);
     if (e.target.closest("[data-vendi]")) abrirPedido(null, "presencial", [{ id: p.id, cantidad: 1, precio: p.precio }]);
   });
   // Guarda solo si nadie cambió el producto desde que se leyó (columna actualizado)
@@ -359,7 +360,7 @@
       <label class="check"><input type="checkbox" id="fp-dest" ${p.destacado ? "checked" : ""}> Destacado</label>
       <label class="check"><input type="checkbox" id="fp-ocul" ${p.oculto ? "checked" : ""}> Ocultar de la tienda</label>
       <div class="botonera"><button class="btn" id="fp-guardar">${ed ? "Guardar producto" : "Agregar producto"}</button>
-        ${ed ? `<button type="button" class="btn sec" id="fp-nuevo">Cancelar</button><button type="button" class="btn peligro" id="fp-borrar">Borrar producto</button>` : ""}</div>`;
+        ${ed ? `<button type="button" class="btn sec" id="fp-nuevo">Cancelar</button><button type="button" class="btn peligro" id="fp-borrar">Eliminar producto</button>` : ""}</div>`;
   }
   // Achica la foto en el navegador (máx. 1200 px, JPEG) para que cargue rápido en el sitio
   async function achicar(file) {
@@ -371,14 +372,18 @@
   }
   $("#f-producto").addEventListener("click", async e => {
     if (e.target.closest("#fp-nuevo")) { formProducto(null); irA("productos"); }
-    if (e.target.closest("#fp-borrar")) {
-      const id = $("#f-producto").dataset.id;
-      if (!confirm("¿Borrar este producto? Para sacarlo solo por un tiempo, usa Ocultar.")) return;
-      const { error } = await sb.from("productos").delete().eq("id", id);
-      if (error) return fallo(error, "No se borró");
-      toast("Producto borrado"); formProducto(null); await cargarProductos(); irA("productos");
-    }
+    if (e.target.closest("#fp-borrar") && await borrarProducto($("#f-producto").dataset.id)) irA("productos");
   });
+  async function borrarProducto(id) {
+    const nombre = st.productos.find(p => p.id === id).nombre;
+    if (!confirm(`¿Eliminar "${nombre}" para siempre? No se puede deshacer.\n\nPara sacarlo solo por un tiempo, usa Ocultar.`)) return false;
+    const { data, error } = await sb.from("productos").delete().eq("id", id).select("id");
+    if (error || !data.length) { fallo(error || "ya no existe o no tienes permiso", "No se eliminó"); await cargarProductos(); return false; }
+    st.cambios.delete(id);
+    if ($("#f-producto").dataset.id === id) formProducto(null);
+    toast(`"${nombre}" eliminado`); await cargarProductos();
+    return true;
+  }
   $("#f-producto").addEventListener("submit", async e => {
     e.preventDefault();
     const f = e.target, ed = f.dataset.id, lineas = s => s.split("\n").map(x => x.trim()).filter(Boolean);
