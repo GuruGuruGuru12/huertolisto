@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=4">
+  <link rel="stylesheet" href="css/estilos.css?v=5">
 </head>
 <body>
   <a href="#catalogo" class="aviso" style="display:block;text-decoration:none">🌱 Retiro y venta presencial · Compra por WhatsApp o Instagram</a>
@@ -23,7 +23,7 @@
   <header class="cabecera">
     <div class="contenedor fila">
       <a href="#" class="marca" aria-label="Huerto Listo, inicio"><img src="img/logo-horizontal.svg" alt="Huerto Listo"></a>
-      <nav class="menu" aria-label="Principal">
+      <nav class="menu" id="menu" aria-label="Principal">
         <a href="#catalogo">Tienda</a>
         <a href="#colecciones">Colecciones</a>
         <a href="#como-comprar">Cómo comprar</a>
@@ -38,7 +38,7 @@
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
         <span class="txt">Mi lista</span><span class="cuenta" id="cuenta">0</span>
       </button>
-      <button class="btn-menu" aria-label="Menú"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button class="btn-menu" aria-label="Menú" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
 
@@ -54,7 +54,7 @@
             <a data-wa class="btn btn-secundario" target="_blank" rel="noopener">Escríbenos</a>
           </div>
         </div>
-        <img class="portada-foto" src="img/productos/mini-huerto-tomillo-oregano.jpg" width="900" height="1200" fetchpriority="high" alt="Mini huerto de tomillo y orégano en macetero de tela">
+        <img class="portada-foto" src="img/productos/mini-huerto-tomillo-oregano.jpg" srcset="img/productos/600/mini-huerto-tomillo-oregano.webp 600w, img/productos/mini-huerto-tomillo-oregano.jpg 900w" sizes="(max-width: 900px) 92vw, 500px" width="900" height="1200" fetchpriority="high" alt="Mini huerto de tomillo y orégano en macetero de tela">
       </div>
     </div>
 
@@ -77,14 +77,14 @@
             <a href="#catalogo">Ver todo</a>
           </div>
         </div>
-        <div class="carrusel" id="carrusel"></div>
+        <div class="carrusel" id="carrusel"><p class="cargando">Cargando plantas…</p></div>
       </div>
     </section>
 
     <!-- Bloque promo -->
     <section class="promo">
       <div class="contenedor fila">
-        <div class="promo-ilus"><img src="img/productos/mini-huerto-tomillo-oregano-florcita.jpg" width="900" height="1200" loading="lazy" alt="Mini huerto de tomillo, orégano y una planta florida"></div>
+        <div class="promo-ilus"><img src="img/productos/mini-huerto-tomillo-oregano-florcita.jpg" srcset="img/productos/600/mini-huerto-tomillo-oregano-florcita.webp 600w, img/productos/mini-huerto-tomillo-oregano-florcita.jpg 900w" sizes="(max-width: 900px) 92vw, 550px" width="900" height="1200" loading="lazy" alt="Mini huerto de tomillo, orégano y una planta florida"></div>
         <div>
           <h2>Dale vida a tu espacio</h2>
           <p>No necesitas un gran patio para cosechar tus propias verduras y hierbas. Con una jardinera, buena tierra y los almácigos correctos, tu balcón puede ser un huerto. Si no sabes por dónde partir, nuestros mini huertos traen varias plantas listas en un solo contenedor.</p>
@@ -136,7 +136,8 @@
         </div>
         <div class="chips" id="chips"></div>
         <p class="resultado" id="resultado"></p>
-        <div class="grilla" id="grilla"></div>
+        <div class="grilla" id="grilla"><p class="cargando">Cargando plantas…</p></div>
+        <button class="btn btn-secundario" id="ver-todas" hidden></button>
       </div>
     </section>
 
@@ -254,6 +255,6 @@
   <div class="aviso-toast" id="toast" role="status"></div>
 
   <script src="js/productos.js"></script>
-  <script src="js/datos.js?v=3"></script>
+  <script src="js/datos.js?v=4"></script>
 </body>
 </html>

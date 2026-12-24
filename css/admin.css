@@ -102,6 +102,8 @@ td.n, th.n { text-align: right; }
 dialog .toast { top: 16px; bottom: auto; width: max-content; }
 
 @media (max-width: 560px) {
+  .tabs button { flex: 1 0 auto; padding: 14px 2px; font-size: .82rem; }
+  .tabs .badge { min-width: 18px; padding: 0 4px; font-size: .7rem; }
   .form .doble { grid-template-columns: 1fr; }
   .item-fila { grid-template-columns: 1fr 1fr 36px; }
   .item-fila [data-i=id] { grid-column: 1 / -1; }

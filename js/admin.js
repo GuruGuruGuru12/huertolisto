@@ -362,10 +362,10 @@
       <div class="botonera"><button class="btn" id="fp-guardar">${ed ? "Guardar producto" : "Agregar producto"}</button>
         ${ed ? `<button type="button" class="btn sec" id="fp-nuevo">Cancelar</button><button type="button" class="btn peligro" id="fp-borrar">Eliminar producto</button>` : ""}</div>`;
   }
-  // Achica la foto en el navegador (máx. 1200 px, JPEG) para que cargue rápido en el sitio
-  async function achicar(file) {
+  // Achica la foto en el navegador (JPEG) para que cargue rápido en el sitio
+  async function achicar(file, max) {
     const img = await createImageBitmap(file);
-    const k = Math.min(1, 1200 / Math.max(img.width, img.height));
+    const k = Math.min(1, max / Math.max(img.width, img.height));
     const c = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
     return new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
@@ -400,9 +400,12 @@
     try {
       const file = $("#fp-foto").files[0];
       if (file) {
-        const ruta = `${id}-${Date.now()}.jpg`;
-        const { error } = await sb.storage.from("productos").upload(ruta, await achicar(file), { contentType: "image/jpeg" });
-        if (error) return fallo(error, "No se subió la foto");
+        // -g es la foto grande y -600 la de las tarjetas: app.js deduce una de la otra
+        const base = `${id}-${Date.now()}`, ruta = `${base}-g.jpg`;
+        for (const [nombre, max] of [[`${base}-600.jpg`, 800], [ruta, 1200]]) {
+          const { error } = await sb.storage.from("productos").upload(nombre, await achicar(file, max), { contentType: "image/jpeg" });
+          if (error) return fallo(error, "No se subió la foto");
+        }
         datos.imagen = sb.storage.from("productos").getPublicUrl(ruta).data.publicUrl;
       }
       if (ed) {
