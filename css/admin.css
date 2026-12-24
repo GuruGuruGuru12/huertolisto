@@ -52,7 +52,9 @@ label { font-weight: 600; font-size: .9rem; display: block; margin-bottom: 4px; 
 .tarjeta ul { margin: 8px 0; padding-left: 18px; }
 .datos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 14px; font-size: .92rem; color: var(--gris); }
 .botonera { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-.botonera select { width: auto; min-height: 36px; padding: 4px 8px; }
+
+.mas summary { min-height: 36px; padding: 6px 12px; font-weight: 700; font-size: .88rem; color: var(--verde); cursor: pointer; }
+.mas[open] { flex-basis: 100%; }
 
 /* Productos */
 .prod { display: grid; grid-template-columns: 64px 1fr; gap: 10px 12px; }

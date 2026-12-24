@@ -7,7 +7,7 @@
   <title>Panel | Huerto Listo</title>
   <link rel="icon" type="image/png" href="img/favicon-48.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/admin.css?v=5">
+  <link rel="stylesheet" href="css/admin.css?v=6">
 </head>
 <body>
   <!-- Entrar -->
@@ -34,6 +34,7 @@
     </header>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="pedidos" aria-selected="true">Pedidos <span class="badge" id="n-atender"></span></button>
+      <button role="tab" data-tab="gastos">Gastos</button>
       <button role="tab" data-tab="productos">Productos</button>
       <button role="tab" data-tab="agregar">Agregar</button>
       <button role="tab" data-tab="tienda">Tienda</button>
@@ -54,6 +55,22 @@
         <button class="btn sec chico" id="p-csv">Exportar CSV</button>
       </div>
       <div id="lista-pedidos"></div>
+    </section>
+
+    <section id="t-gastos" class="tab" hidden>
+      <div class="filtros">
+        <input id="g-mes" type="month" aria-label="Mes">
+        <button class="btn sec chico" id="g-hoja">Actualizar Google Sheets</button>
+      </div>
+      <div id="g-resumen"></div>
+      <h2 id="g-titulo">Anotar</h2>
+      <form id="f-gasto" class="form tarjeta"></form>
+      <h2>Anotado en el mes</h2>
+      <div id="lista-gastos"></div>
+      <div id="g-tablas"></div>
+      <details class="mas-datos tarjeta"><summary>Conectar con Google Sheets y costo estimado</summary>
+        <form id="f-finanzas" class="form"></form>
+      </details>
     </section>
 
     <section id="t-productos" class="tab" hidden>
@@ -109,6 +126,6 @@
 
   <script src="js/vendor/supabase-2.120.1.js"></script>
   <script src="js/productos.js"></script>
-  <script src="js/admin.js?v=5"></script>
+  <script src="js/admin.js?v=6"></script>
 </body>
 </html>
