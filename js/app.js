@@ -136,7 +136,7 @@
         <a class="btn btn-whatsapp" style="justify-content:center" target="_blank" rel="noopener" href="${p.stock ? waLink(`Hola Huerto Listo, quiero consultar por: ${p.nombre} (${p.unidad}) - ${clp(p.precio)}`) : waAviso(p)}">${ICONO_WA} ${p.stock ? "Consultar por WhatsApp" : "Avísame cuando vuelva"}</a>
         ${detalles(p)}
       </div>`;
-    $("#ficha").classList.add("abierta"); $("#fondo").classList.add("abierto");
+    $("#ficha").showModal();
   }
   function detalles(p) {
     const lista = arr => arr && arr.length ? `<ul>${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="nota">Esta planta es solo ornamental.</p>`;
@@ -189,15 +189,23 @@
     if (m) { const it = lista.find(x => x.id === m.dataset.lMenos); it.cant--; if (it.cant < 1) lista = lista.filter(x => x !== it); }
     if (p) lista.find(x => x.id === p.dataset.lMas).cant++;
     if (q) lista = lista.filter(x => x.id !== q.dataset.quitar);
-    if (m || p || q) guardar();
+    if (!(m || p || q)) return;
+    guardar();
+    // guardar() redibuja los botones: el foco vuelve al mismo, o a Cerrar si la planta salió de la lista
+    const igual = m ? $$("[data-l-menos]").find(b => b.dataset.lMenos === m.dataset.lMenos)
+      : p && $$("[data-l-mas]").find(b => b.dataset.lMas === p.dataset.lMas);
+    (igual || $("#cerrar-lista")).focus();
   });
   $("#vaciar").addEventListener("click", () => { lista = []; guardar(); });
-  $("#abrir-lista").addEventListener("click", () => { $("#lista").classList.add("abierta"); $("#fondo").classList.add("abierto"); });
+  $("#abrir-lista").addEventListener("click", () => $("#lista").showModal());
   $("#cerrar-lista").addEventListener("click", cerrarTodo);
 
-  function cerrarTodo() { $("#ficha").classList.remove("abierta"); $("#lista").classList.remove("abierta"); $("#fondo").classList.remove("abierto"); }
-  $("#fondo").addEventListener("click", cerrarTodo);
-  document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarTodo(); });
+  function cerrarTodo() { $("#ficha").close(); $("#lista").close(); }
+  // Clic en el fondo oscuro: el destino es el propio dialog, pero fuera de su caja
+  $$("dialog").forEach(d => d.addEventListener("click", e => {
+    const r = d.getBoundingClientRect();
+    if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
+  }));
 
   let tt; function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("visible"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("visible"), 1800); }
 
