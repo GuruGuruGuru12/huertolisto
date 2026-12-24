@@ -78,6 +78,7 @@
     $$(".tabs [data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
     $$(".tab").forEach(s => s.hidden = s.id !== "t-" + b.dataset.tab);
     if (b.dataset.tab === "metricas") cargarMetricas();
+    if (b.dataset.tab === "gastos") cargarGastos();
     if (b.dataset.tab === "agregar" && !$("#f-producto").dataset.id) formProducto(null);
   });
   const irA = tab => $(`.tabs [data-tab="${tab}"]`).click();
@@ -122,10 +123,13 @@
       ${p.nota ? `<p class="nota">Nota: ${esc(p.nota)}</p>` : ""}
       <div class="botonera">
         ${sig && sig !== "cancelado" ? `<button class="btn chico" data-estado="${sig}">Marcar ${sig}</button>` : ""}
-        <select data-cambiar aria-label="Cambiar estado del pedido ${p.id}">${ESTADOS.map(s => `<option ${s === p.estado ? "selected" : ""} value="${s}">${cap(s)}</option>`).join("")}</select>
         ${wa ? `<a class="btn sec chico" target="_blank" rel="noopener" href="${wa}">WhatsApp</a>` : ""}
         <button class="btn sec chico" data-editar>Editar</button>
-        <button class="link" data-historial>Historial</button>
+        <details class="mas"><summary>Más</summary><div class="botonera">
+          ${ESTADOS.slice(0, 4).filter(s => s !== p.estado && s !== sig).map(s => `<button class="btn sec chico" data-estado="${s}">Pasar a ${s}</button>`).join("")}
+          <button class="btn sec chico" data-historial>Historial</button>
+          ${p.estado === "cancelado" ? "" : `<button class="btn peligro chico" data-estado="cancelado">Cancelar pedido</button>`}
+        </div></details>
       </div></article>`;
   }
   $("#p-estado").addEventListener("change", pintarPedidos);
@@ -137,13 +141,10 @@
     if (e.target.closest("[data-editar]")) abrirPedido(st.pedidos.find(p => p.id === id));
     if (e.target.closest("[data-historial]")) verHistorial(id);
   });
-  $("#lista-pedidos").addEventListener("change", e => {
-    const sel = e.target.closest("[data-cambiar]"); if (sel) cambiarEstado(+sel.closest("[data-pedido]").dataset.pedido, sel.value);
-  });
   async function cambiarEstado(id, estado) {
-    if (estado === "cancelado" && !confirm(`¿Cancelar el pedido #${id}? Su stock vuelve al catálogo.`)) return pintarPedidos();
+    if (estado === "cancelado" && !confirm(`¿Cancelar el pedido #${id}? Su stock vuelve al catálogo.`)) return;
     const { data, error } = await sb.rpc("cambiar_estado", { p_id: id, p_estado: estado });
-    if (error) { fallo(error, "No se cambió el estado"); return pintarPedidos(); }
+    if (error) return fallo(error, "No se cambió el estado");
     st.pedidos = st.pedidos.map(p => p.id === id ? data : p); pintarPedidos();
     toast(`Pedido #${id}: ${estado}`); cargarProductos();
   }
@@ -448,6 +449,160 @@
     st.tienda = data[0]; toast("Datos de la tienda guardados");
   });
 
+  const tabla = (titulo, cols, filas) => `<h3>${titulo}</h3>${filas.length ? `<table><thead><tr>${cols.map(c => `<th class="${c[2] || ""}">${c[0]}</th>`).join("")}</tr></thead>
+      <tbody>${filas.map(f => `<tr>${cols.map(c => `<td class="${c[2] || ""}">${c[1](f)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : `<p class="nota">Sin datos.</p>`}`;
+
+  /* ---------- Gastos ---------- */
+  const CATEGORIAS_GASTO = ["Producción: Plantas y semillas", "Producción: Tierra y abono", "Producción: Maceteros y contenedores", "Ferias y permisos", "Transporte", "Publicidad", "Software y dominio", "Herramientas y equipamiento", "Impuestos", "Otros gastos"];
+  const CANALES = ["Venta presencial", "WhatsApp / Instagram", "Por mayor", "Otro"];
+  const DOCUMENTOS = ["", "Boleta", "Factura", "Recibo / Comprobante", "Sin Documento"];
+  const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }); // AAAA-MM-DD
+  const pesos = s => /^\$?\s*(\d+|\d{1,3}(\.\d{3})+)$/.test(s.trim()) ? +s.replace(/\D/g, "") : NaN; // 15000 o 15.000
+  const lista = (ops, sel) => (ops.includes(sel) ? ops : [...ops, sel]).map(o => `<option value="${esc(o)}" ${o === sel ? "selected" : ""}>${esc(o) || "—"}</option>`).join("");
+  $("#g-mes").value = hoy().slice(0, 7);
+  $("#g-mes").addEventListener("change", cargarGastos);
+
+  let pedidoGastos = 0;
+  async function cargarGastos() {
+    const mes = $("#g-mes").value || ($("#g-mes").value = hoy().slice(0, 7));
+    const [a, m] = mes.split("-").map(Number);
+    const desde = mes + "-01", hasta = m === 12 ? `${a + 1}-01-01` : `${a}-${String(m + 1).padStart(2, "0")}-01`;
+    if (!$("#f-gasto").innerHTML) formGasto({});
+    const turno = ++pedidoGastos;
+    const [r, g, f] = await Promise.all([
+      sb.rpc("finanzas_mes", { p_mes: desde }),
+      sb.from("gastos").select("*").gte("fecha", desde).lt("fecha", hasta).order("fecha", { ascending: false }).order("id", { ascending: false }),
+      sb.from("finanzas").select("*").eq("id", 1).single(),
+    ]);
+    if (turno !== pedidoGastos) return; // se eligió otro mes mientras cargaba
+    const error = r.error || g.error || f.error;
+    if (error) return fallo(error, "No se cargaron los gastos");
+    st.gastos = g.data; st.finanzas = f.data;
+    pintarGastos(r.data);
+    if (!$("#f-finanzas").contains(document.activeElement)) formFinanzas();
+  }
+  function pintarGastos(d) {
+    const util = d.ventas - d.gastos, pct = d.ventas ? ` · ${Math.round(util / d.ventas * 100)}% de margen` : "";
+    const kpi = (t, v, nota = "") => `<div class="kpi"><small>${t}</small><strong>${clp(v).replace("$-", "−$")}</strong><small>${nota}</small></div>`;
+    $("#g-resumen").innerHTML = `<div class="kpis">
+      ${kpi("Ventas del mes", d.ventas)}${kpi("Gastos del mes", d.gastos, `${clp(d.compras)} en producción`)}
+      ${kpi("Utilidad", util, `Ventas menos gastos${pct}`)}
+      ${kpi("Margen estimado de lo vendido", d.ventas * (100 - d.costo_pct) / 100, `Con costo de ${d.costo_pct}% del precio`)}
+      ${d.por_pagar ? kpi("Por pagar", d.por_pagar) : ""}</div>`;
+    $("#lista-gastos").innerHTML = st.gastos.map(x => `<article class="tarjeta" data-gasto="${x.id}">
+      <div class="cab"><strong>${esc(x.categoria)}</strong><span class="estado ${x.pendiente ? "pendiente" : ""}">${x.tipo === "ingreso" ? (x.pendiente ? "Ingreso por cobrar" : "Otro ingreso") : (x.pendiente ? "Por pagar" : "Gasto")}</span>
+        <span class="nota">${x.fecha.split("-").reverse().join("/")}</span><span class="total">${clp(x.monto)}</span></div>
+      <div class="nota">${[x.detalle, x.proveedor, x.metodo, `${x.documento} ${x.numero}`.trim(), x.fijo ? "Fijo" : ""].filter(Boolean).map(esc).join(" · ")}</div>
+      <div class="botonera"><button class="btn sec chico" data-editar-gasto>Editar</button><button class="btn peligro chico" data-borrar-gasto>Borrar</button></div></article>`).join("") || `<p class="nota">Nada anotado en este mes. Las ventas de Pedidos ya están sumadas arriba.</p>`;
+    $("#g-tablas").innerHTML =
+      tabla("Ventas por canal", [["Canal", x => esc(x.canal)], ["Ventas", x => x.n, "n"], ["Monto", x => clp(x.monto), "n"]], d.por_canal) +
+      tabla("Gastos por categoría", [["Categoría", x => esc(x.categoria)], ["Monto", x => clp(x.monto), "n"]], d.por_categoria);
+  }
+
+  function formGasto(x) {
+    const f = $("#f-gasto"), ing = x.tipo === "ingreso";
+    f.dataset.id = x.id || "";
+    $("#g-titulo").textContent = x.id ? "Editar lo anotado" : "Anotar";
+    f.innerHTML = `
+      <div class="doble">
+        <div><label for="fg-tipo">Tipo</label><select id="fg-tipo"><option value="gasto">Gasto</option><option value="ingreso" ${ing ? "selected" : ""}>Otro ingreso (venta que no está en Pedidos)</option></select></div>
+        <div><label for="fg-fecha">Fecha</label><input id="fg-fecha" type="date" required value="${x.fecha || hoy()}"></div>
+      </div>
+      <div class="doble">
+        <div><label for="fg-monto">Monto</label><input id="fg-monto" inputmode="numeric" autocomplete="off" required placeholder="Ej: 15.000" value="${x.monto ? x.monto.toLocaleString("es-CL") : ""}"></div>
+        <div><label for="fg-cat">${ing ? "Canal" : "Categoría"}</label><select id="fg-cat">${lista(ing ? CANALES : CATEGORIAS_GASTO, x.categoria || (ing ? CANALES : CATEGORIAS_GASTO)[0])}</select></div>
+      </div>
+      <div class="doble">
+        <div><label for="fg-det">Detalle</label><input id="fg-det" maxlength="300" value="${esc(x.detalle)}"></div>
+        <div><label for="fg-prov">${ing ? "Cliente" : "Proveedor"}</label><input id="fg-prov" maxlength="120" value="${esc(x.proveedor)}"></div>
+      </div>
+      <div class="doble">
+        <div><label for="fg-met">Método de pago</label><select id="fg-met">${lista(["", ...PAGOS.map(cap)], x.metodo || "")}</select></div>
+        <div class="doble"><div><label for="fg-doc">Documento</label><select id="fg-doc">${lista(DOCUMENTOS, x.documento || "")}</select></div>
+          <div><label for="fg-num">Número</label><input id="fg-num" maxlength="40" value="${esc(x.numero)}"></div></div>
+      </div>
+      <label class="check" ${ing ? "hidden" : ""}><input type="checkbox" id="fg-fijo" ${x.fijo ? "checked" : ""}> Gasto fijo (se repite todos los meses)</label>
+      <label class="check"><input type="checkbox" id="fg-pend" ${x.pendiente ? "checked" : ""}> ${ing ? "Falta cobrarlo" : "Falta pagarlo"}</label>
+      <div class="botonera"><button class="btn" id="fg-guardar">${x.id ? "Guardar cambios" : "Anotar"}</button>${x.id ? `<button type="button" class="btn sec" id="fg-cancelar">Cancelar</button>` : ""}</div>`;
+  }
+  const leerGasto = () => {
+    const tipo = $("#fg-tipo").value;
+    return { tipo, fecha: $("#fg-fecha").value, monto: pesos($("#fg-monto").value), categoria: $("#fg-cat").value, detalle: $("#fg-det").value.trim(), proveedor: $("#fg-prov").value.trim(),
+      fijo: tipo === "gasto" && $("#fg-fijo").checked, metodo: $("#fg-met").value, documento: $("#fg-doc").value, numero: $("#fg-num").value.trim(), pendiente: $("#fg-pend").checked };
+  };
+  $("#f-gasto").addEventListener("change", e => {
+    if (e.target.id === "fg-tipo") { formGasto({ ...leerGasto(), id: +$("#f-gasto").dataset.id || null, categoria: "" }); $("#fg-tipo").focus(); }
+  });
+  $("#f-gasto").addEventListener("click", e => { if (e.target.closest("#fg-cancelar")) formGasto({}); });
+  $("#f-gasto").addEventListener("submit", async e => {
+    e.preventDefault();
+    const id = +e.target.dataset.id || null, datos = leerGasto(), btn = $("#fg-guardar");
+    if (!(datos.monto > 0 && datos.monto <= 2147483647)) { $("#fg-monto").focus(); return toast("Escribe el monto en pesos, por ejemplo 15.000.", true); }
+    btn.disabled = true;
+    const { data, error } = await (id ? sb.from("gastos").update(datos).eq("id", id) : sb.from("gastos").insert(datos)).select();
+    btn.disabled = false;
+    if (error || !data.length) return fallo(error || "ya no existe o no tienes permiso", "No se guardó");
+    toast(id ? "Cambios guardados" : `Anotado: ${clp(datos.monto)}`);
+    formGasto(id ? {} : { tipo: datos.tipo, categoria: datos.categoria, fecha: datos.fecha }); // listo para la siguiente boleta
+    if (!id) $("#fg-monto").focus();
+    $("#g-mes").value = datos.fecha.slice(0, 7); cargarGastos();
+  });
+  $("#lista-gastos").addEventListener("click", async e => {
+    const card = e.target.closest("[data-gasto]"); if (!card) return;
+    const x = st.gastos.find(g => g.id === +card.dataset.gasto);
+    if (e.target.closest("[data-editar-gasto]")) { formGasto(x); $("#g-titulo").scrollIntoView({ block: "center" }); $("#fg-monto").focus({ preventScroll: true }); }
+    if (e.target.closest("[data-borrar-gasto]")) {
+      if (!confirm(`¿Borrar "${x.categoria}" por ${clp(x.monto)}? No se puede deshacer.`)) return;
+      const { data, error } = await sb.from("gastos").delete().eq("id", x.id).select("id");
+      if (error || !data.length) fallo(error || "ya no existe o no tienes permiso", "No se borró"); else toast("Borrado");
+      if (+$("#f-gasto").dataset.id === x.id) formGasto({});
+      cargarGastos();
+    }
+  });
+
+  function formFinanzas() {
+    const x = st.finanzas;
+    $("#f-finanzas").innerHTML = `
+      <div><label for="ff-pct">Costo estimado de una planta (% de su precio)</label><input id="ff-pct" type="number" min="0" max="100" step="1" required inputmode="numeric" value="${x.costo_pct}"></div>
+      <div><label for="ff-url">Dirección del Apps Script (termina en /exec)</label><input id="ff-url" type="url" value="${esc(x.hoja_url)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div class="botonera"><button class="btn">Guardar</button></div>
+      <div><label for="ff-clave">Clave de la hoja</label><input id="ff-clave" type="password" readonly autocomplete="off" value="${esc(x.clave)}">
+        <div class="botonera"><button type="button" class="btn sec chico" id="ff-copiar">Copiar clave</button><button type="button" class="btn peligro chico" id="ff-cambiar">Cambiar clave</button></div>
+        <p class="nota">Quien tenga la clave puede leer tus ventas y gastos. Pégala solo en la hoja, en Configuracion, celda B19.</p></div>`;
+  }
+  async function guardarFinanzas(cambios, ok) {
+    const { data, error } = await sb.from("finanzas").update(cambios).eq("id", 1).select();
+    if (error || !data.length) return fallo(error || "no tienes permiso", "No se guardó");
+    st.finanzas = data[0]; formFinanzas(); toast(ok); cargarGastos();
+  }
+  $("#f-finanzas").addEventListener("submit", e => {
+    e.preventDefault();
+    const hoja_url = $("#ff-url").value.trim();
+    if (hoja_url && !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(hoja_url)) return toast("La dirección debe partir con https://script.google.com/macros/s/ y terminar en /exec.", true);
+    guardarFinanzas({ costo_pct: +$("#ff-pct").value, hoja_url }, "Ajustes guardados");
+  });
+  $("#f-finanzas").addEventListener("click", async e => {
+    if (e.target.closest("#ff-copiar")) {
+      try { await navigator.clipboard.writeText(st.finanzas.clave); toast("Clave copiada"); } catch (err) { fallo(err, "No se copió"); }
+    }
+    if (e.target.closest("#ff-cambiar") && confirm("¿Cambiar la clave? La hoja deja de actualizarse hasta que pegues la nueva en Configuracion, celda B19."))
+      guardarFinanzas({ clave: [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, "0")).join("") }, "Clave cambiada. Cópiala en la hoja.");
+  });
+  // El Apps Script de la hoja cambia una fecha y con eso Google vuelve a pedir los datos. Sin cabeceras propias, o lo rechaza.
+  $("#g-hoja").addEventListener("click", async () => {
+    const x = st.finanzas, btn = $("#g-hoja");
+    if (!x?.hoja_url) { $("#t-gastos details.mas-datos").open = true; $("#ff-url")?.focus(); return toast("Primero conecta la hoja: falta la dirección del Apps Script.", true); }
+    btn.disabled = true; btn.textContent = "Actualizando…";
+    try {
+      const r = await fetch(x.hoja_url, { method: "POST", body: x.clave, signal: AbortSignal.timeout(30000) });
+      const res = (await r.text()).trim();
+      if (res === "ok") toast("Google Sheets se está actualizando. Puede tardar un minuto.");
+      else if (res === "clave") toast("La clave de la hoja no coincide. Cópiala de nuevo en Configuracion, celda B19.", true);
+      else throw new Error("la hoja respondió algo inesperado");
+    } catch (err) { fallo(err, "No se actualizó Google Sheets"); }
+    finally { btn.disabled = false; btn.textContent = "Actualizar Google Sheets"; }
+  });
+
   /* ---------- Métricas ---------- */
   $("#m-dias").addEventListener("change", cargarMetricas);
   async function cargarMetricas() {
@@ -462,8 +617,6 @@
     };
     const kpi = (t, k, dinero) => `<div class="kpi"><small>${t}</small><strong>${dinero ? clp(a[k]) : a[k]}</strong>${comp(k, dinero)}</div>`;
     const max = Math.max(1, ...m.por_dia.map(d => d.monto || 0));
-    const tabla = (titulo, cols, filas) => `<h3>${titulo}</h3>${filas.length ? `<table><thead><tr>${cols.map(c => `<th class="${c[2] || ""}">${c[0]}</th>`).join("")}</tr></thead>
-      <tbody>${filas.map(f => `<tr>${cols.map(c => `<td class="${c[2] || ""}">${c[1](f)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : `<p class="nota">Sin datos.</p>`}`;
     $("#metricas").innerHTML = `
       <div class="kpis">${kpi("Pedidos", "pedidos")}${kpi("Monto (sin cancelados)", "monto", true)}${kpi("Cobrado (pagado + entregado)", "cobrado", true)}${kpi("Cancelados", "cancelados")}</div>
       <h3>Ventas por día</h3>
