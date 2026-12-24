@@ -37,7 +37,7 @@ nav.menu a { text-decoration: none; font-weight: 600; color: var(--verde); font-
 nav.menu a:hover { color: var(--tierra-oscura); }
 .btn-lista { position: relative; display: flex; align-items: center; gap: 8px; background: var(--verde); color: #fff; border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 700; }
 .btn-lista .cuenta { background: #fff; color: var(--verde); border-radius: 999px; min-width: 22px; height: 22px; font-size: .8rem; display: grid; place-items: center; padding: 0 6px; }
-.btn-menu { display: none; background: none; border: 0; color: var(--verde); }
+.btn-menu { display: none; background: none; border: 0; color: var(--verde); min-width: 44px; min-height: 44px; }
 
 /* Portada */
 .portada { background: var(--crema); overflow: hidden; }
@@ -101,6 +101,8 @@ select.orden { padding: 11px 14px; border: 1px solid var(--borde); border-radius
 .btn-chico.lleno { background: var(--verde); color: #fff; }
 .btn-chico.wa { background: var(--whatsapp); border-color: var(--whatsapp); color: #fff; }
 .btn-chico.avisame { grid-column: 1 / -1; text-align: center; }
+.cargando { color: var(--gris); min-height: 420px; margin: 0; white-space: nowrap; }
+#ver-todas { display: none; }
 .vacio { text-align: center; padding: 40px; color: var(--gris); }
 
 /* Cómo comprar */
@@ -142,7 +144,7 @@ dialog::backdrop { background: rgba(10, 25, 15, .5); }
 .ficha .cuerpo { padding: 28px; display: flex; flex-direction: column; gap: 10px; }
 .ficha .precio { font-size: 1.7rem; font-weight: 800; color: var(--verde); }
 .cantidad { display: inline-flex; align-items: center; border: 1px solid var(--borde); border-radius: 999px; overflow: hidden; }
-.cantidad button { border: 0; background: #fff; width: 38px; height: 38px; font-size: 1.2rem; color: var(--verde); }
+.cantidad button { border: 0; background: #fff; width: 44px; height: 44px; font-size: 1.2rem; color: var(--verde); }
 .cantidad input { width: 46px; text-align: center; border: 0; font: inherit; font-weight: 700; }
 .cerrar { position: absolute; top: 10px; right: 12px; background: #fff; border: 0; border-radius: 999px; width: 38px; height: 38px; font-size: 1.4rem; color: var(--verde); box-shadow: var(--sombra); }
 
@@ -152,11 +154,12 @@ dialog::backdrop { background: rgba(10, 25, 15, .5); }
 .lista header { padding: 20px; border-bottom: 1px solid var(--borde); display: flex; justify-content: space-between; align-items: center; }
 .lista header h3 { margin: 0; }
 .lista .items { flex: 1; overflow: auto; padding: 10px 20px; }
-.item { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--borde); }
+.item { display: grid; grid-template-columns: 56px 1fr; gap: 8px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--borde); }
 .item .mini { width: 56px; height: 56px; border-radius: 10px; overflow: hidden; background: var(--verde-claro); }
 .item .mini img, .item .mini svg { width: 100%; height: 100%; object-fit: cover; }
 .item small { color: var(--gris); }
-.item .quitar { background: none; border: 0; color: var(--gris); font-size: .85rem; text-decoration: underline; }
+.item .controles { grid-column: 2; display: flex; justify-content: space-between; align-items: center; }
+.item .quitar { background: none; border: 0; color: var(--gris); font-size: .85rem; text-decoration: underline; min-height: 44px; }
 .lista footer { background: #fff; color: var(--texto); padding: 20px; border-top: 1px solid var(--borde); display: grid; gap: 10px; }
 .total { display: flex; justify-content: space-between; font-weight: 800; font-size: 1.15rem; color: var(--verde); }
 .nota { font-size: .82rem; color: var(--gris); }
@@ -184,6 +187,9 @@ dialog::backdrop { background: rgba(10, 25, 15, .5); }
   .producto .botones { grid-template-columns: 1fr; }
   .btn-lista .txt { display: none; }
   .marca img { height: 32px; }
+  .grilla.corta .producto:nth-child(n+7) { display: none; }
+  #ver-todas:not([hidden]) { display: flex; width: 100%; justify-content: center; margin-top: 16px; }
+  #colecciones .colecciones { display: none; } /* repiten las categorías de abajo */
 }
 
 /* Carrusel destacados */
@@ -192,7 +198,7 @@ dialog::backdrop { background: rgba(10, 25, 15, .5); }
 .car-ctrl { display: flex; align-items: center; gap: 10px; color: var(--gris); font-weight: 700; }
 .car-ctrl button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--borde); background: #fff; color: var(--verde); font-size: 1.2rem; }
 .car-ctrl a { color: var(--verde); font-weight: 700; margin-left: 8px; }
-.carrusel { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 260px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: thin; }
+.carrusel { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 260px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 10px; scrollbar-width: thin; }
 .carrusel > * { scroll-snap-align: start; }
 
 /* Bloque promo */
@@ -225,11 +231,10 @@ dialog::backdrop { background: rgba(10, 25, 15, .5); }
 @media (max-width: 900px) { .promo .fila { grid-template-columns: 1fr; } .colecciones { grid-template-columns: 1fr; } }
 
 /* Íconos de atributos */
-.atrs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.atrs { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: .85rem; color: var(--verde); font-weight: 600; }
+.atrs > span { display: inline-flex; align-items: center; gap: 6px; }
 .atr { width: 26px; height: 26px; border-radius: 50%; background: var(--verde-claro); color: var(--verde); display: inline-grid; place-items: center; flex: none; }
 .atr svg { width: 16px; height: 16px; }
-.atrs-ficha { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: .88rem; color: var(--verde); font-weight: 600; }
-.atrs-ficha span { display: inline-flex; align-items: center; gap: 6px; }
 .detalles { margin-top: 6px; }
 .detalles details { padding: 10px 0; }
 .detalles summary { display: flex; align-items: center; gap: 8px; list-style: none; }
@@ -256,3 +261,9 @@ dialog::backdrop { background: rgba(10, 25, 15, .5); }
 @media (max-width: 900px) { .ficha .foto { position: static; aspect-ratio: 1/1; } .ficha .cuerpo { padding: 20px; } }
 @media (max-width: 1100px) { .cats { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 520px) { .cats { grid-template-columns: 1fr; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html, .carrusel { scroll-behavior: auto; }
+  .lista, .cat, .producto, .aviso-toast { transition: none; }
+  .cat:hover, .producto:hover { transform: none; }
+}

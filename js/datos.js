@@ -18,5 +18,5 @@
     tel.href = "tel:+" + CONFIG.whatsapp;
     tel.textContent = CONFIG.whatsapp.replace(/^56(9)(\d{4})(\d{4})$/, "+56 $1 $2 $3");
   }
-  document.body.append(Object.assign(document.createElement("script"), { src: "js/app.js?v=4" }));
+  document.body.append(Object.assign(document.createElement("script"), { src: "js/app.js?v=5" }));
 })();

@@ -43,12 +43,20 @@
     autorriego:   ["Maceta autorregante", `<path d="M6 5h12l-1.5 11h-9z"/><path d="M5 16h14v3H5z"/><path d="M9 18h6"/>`],
     polinizadores:["Atrae abejas", `<ellipse cx="12" cy="13" rx="4" ry="5"/><path d="M8.5 11h7M8.5 14.5h7M10 7c-3-3-6-1-4 2M14 7c3-3 6-1 4 2"/>`],
   };
-  const atrIcono = k => ATR[k] ? `<span class="atr" title="${ATR[k][0]}" aria-label="${ATR[k][0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ATR[k][1]}</svg></span>` : "";
-  const atrFila = p => `<div class="atrs">${(p.iconos || []).map(atrIcono).join("")}</div>`;
+  const atrIcono = k => ATR[k] ? `<span class="atr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ATR[k][1]}</svg></span>` : "";
+  const atrFila = (p, cuales = () => true) => `<div class="atrs">${(p.iconos || []).filter(k => ATR[k] && cuales(k)).map(k => `<span>${atrIcono(k)}${ATR[k][0]}</span>`).join("")}</div>`;
 
   const icono = (cat, tam = 34) => `<svg viewBox="0 0 64 64" width="${tam}" height="${tam}" fill="none" stroke="${V}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[cat] || ICONOS.almacigos}</svg>`;
   const ilustracion = cat => `<svg viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(catNombre(cat))}"><rect width="64" height="64" fill="${FONDOS[cat] || "#e7efe8"}"/><g transform="translate(16 16) scale(.5)" fill="none" stroke="${V}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONOS[cat] || ICONOS.almacigos}</g></svg>`;
-  const foto = p => p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" loading="lazy">` : ilustracion(p.categoria);
+  // Versión de 600 px: img/productos/600/x.webp en el repo, o x-600.jpg junto a las que sube el panel (x-g.jpg)
+  const fotoChica = url => url.startsWith("img/productos/") ? url.replace(/^img\/productos\/(.+)\.\w+$/, "img/productos/600/$1.webp") : url.replace(/-g\.jpg$/, "-600.jpg");
+  const foto = (p, sizes = "(max-width: 520px) 45vw, 230px") => {
+    if (!p.imagen) return ilustracion(p.categoria);
+    const chica = fotoChica(p.imagen);
+    return `<img src="${esc(p.imagen)}" ${chica !== p.imagen ? `srcset="${esc(chica)} 600w, ${esc(p.imagen)} 900w" sizes="${sizes}"` : ""} alt="${esc(p.nombre)}" loading="lazy">`;
+  };
+  // Si falta la versión chica, se usa la foto original
+  document.addEventListener("error", e => { if (e.target.srcset) e.target.removeAttribute("srcset"); }, true);
 
   /* ---------- Estado ---------- */
   const estado = { categoria: "todas", texto: "", orden: "destacados" };
@@ -75,6 +83,7 @@
   $("#orden").addEventListener("change", e => { estado.orden = e.target.value; pintarCatalogo(); });
 
   /* ---------- Catálogo ---------- */
+  let verTodas = false; // en celular el catálogo parte con 6 plantas (.corta en estilos.css)
   const normal = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   function pintarCatalogo() {
     const t = normal(estado.texto);
@@ -89,6 +98,10 @@
     }[estado.orden];
     items = items.slice().sort(ord);
     $("#resultado").textContent = `${items.length} producto${items.length === 1 ? "" : "s"}` + (estado.categoria !== "todas" ? ` en ${catNombre(estado.categoria)}` : "");
+    const corta = !verTodas && !t && estado.categoria === "todas" && items.length > 6;
+    $("#grilla").classList.toggle("corta", corta);
+    $("#ver-todas").hidden = !corta;
+    $("#ver-todas").textContent = `Ver las ${items.length} plantas`;
     $("#grilla").innerHTML = items.length ? items.map(tarjeta).join("") : `<p class="vacio">No encontramos productos con esa búsqueda. ¿Buscas algo especial? <a href="${waLink("Hola Huerto Listo, estoy buscando: " + estado.texto)}" target="_blank" rel="noopener">Pregúntanos por WhatsApp</a>.</p>`;
   }
   const tarjeta = p => `
@@ -101,7 +114,7 @@
         <span class="categoria">${esc(catNombre(p.categoria))}</span>
         <h3>${esc(p.nombre)}</h3>
         <span class="unidad">${esc(p.unidad)}</span>
-        ${atrFila(p)}
+        ${atrFila(p, k => /^(sol|semisombra|riego)/.test(k))}
         <span class="precio">${clp(p.precio)}</span>
         <div class="botones">
           ${p.stock ? `<button class="btn-chico lleno" data-agregar="${p.id}">Agregar a consulta</button>
@@ -110,6 +123,10 @@
       </div>
     </article>`;
 
+  $("#ver-todas").addEventListener("click", () => {
+    verTodas = true; pintarCatalogo();
+    $$("#grilla [data-ver]")[6].focus();
+  });
   $("#grilla").addEventListener("click", e => {
     const ver = e.target.closest("[data-ver]"); if (ver) return abrirFicha(ver.dataset.ver);
     const ag = e.target.closest("[data-agregar]"); if (ag) agregar(ag.dataset.agregar, 1);
@@ -120,17 +137,17 @@
     const p = PRODUCTOS.find(x => x.id === id); if (!p) return;
     $("#ficha").innerHTML = `
       <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
-      <div class="foto">${foto(p)}</div>
+      <div class="foto">${foto(p, "(max-width: 900px) 94vw, 440px")}</div>
       <div class="cuerpo">
         <span class="categoria" style="font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gris)">${esc(catNombre(p.categoria))}</span>
         <h2 style="margin:0">${esc(p.nombre)}</h2>
         <span class="unidad" style="color:var(--gris)">${esc(p.unidad)}</span>
         <span class="precio">${clp(p.precio)}</span>
         <p>${esc(p.descripcion)}</p>
-        <div class="atrs-ficha">${(p.iconos || []).filter(k => ATR[k]).map(k => `<span>${atrIcono(k)}${ATR[k][0]}</span>`).join("")}</div>
+        ${atrFila(p)}
         ${p.stock ? `
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-            <div class="cantidad"><button data-menos>−</button><input id="cant" type="number" min="1" value="1" aria-label="Cantidad"><button data-mas>+</button></div>
+            <div class="cantidad"><button data-menos aria-label="Quitar una unidad">−</button><input id="cant" type="number" min="1" value="1" aria-label="Cantidad"><button data-mas aria-label="Agregar una unidad">+</button></div>
             <button class="btn btn-primario" data-agregar-ficha="${p.id}">Agregar a consulta</button>
           </div>` : `<p><strong>Agotado por ahora.</strong> Escríbenos y te avisamos cuando vuelva.</p>`}
         <a class="btn btn-whatsapp" style="justify-content:center" target="_blank" rel="noopener" href="${p.stock ? waLink(`Hola Huerto Listo, quiero consultar por: ${p.nombre} (${p.unidad}) - ${clp(p.precio)}`) : waAviso(p)}">${ICONO_WA} ${p.stock ? "Consultar por WhatsApp" : "Avísame cuando vuelva"}</a>
@@ -169,11 +186,11 @@
     const total = filas.reduce((s, x) => s + x.cant * x.p.precio, 0);
     $("#items").innerHTML = filas.length ? filas.map(x => `
       <div class="item">
-        <div class="mini">${foto(x.p)}</div>
+        <div class="mini">${foto(x.p, "56px")}</div>
         <div><strong>${esc(x.p.nombre)}</strong><br><small>${x.cant} × ${clp(x.p.precio)}</small></div>
-        <div style="text-align:right">
-          <div class="cantidad" style="transform:scale(.85);transform-origin:right"><button data-l-menos="${x.id}">−</button><input value="${x.cant}" readonly aria-label="Cantidad"><button data-l-mas="${x.id}">+</button></div><br>
-          <button class="quitar" data-quitar="${x.id}">Quitar</button>
+        <div class="controles">
+          <div class="cantidad"><button data-l-menos="${x.id}" aria-label="Quitar una unidad de ${esc(x.p.nombre)}">−</button><input value="${x.cant}" readonly aria-label="Cantidad de ${esc(x.p.nombre)}"><button data-l-mas="${x.id}" aria-label="Agregar una unidad de ${esc(x.p.nombre)}">+</button></div>
+          <button class="quitar" data-quitar="${x.id}" aria-label="Quitar ${esc(x.p.nombre)}">Quitar</button>
         </div>
       </div>`).join("") : `<p class="vacio">Tu lista está vacía. Agrega productos del catálogo para consultar disponibilidad y precio final.</p>`;
     $("#total").textContent = clp(total);
@@ -219,8 +236,8 @@
   const car = $("#carrusel");
   const paso = () => (car.firstElementChild?.offsetWidth || 240) + 20;
   const contador = () => { const i = Math.round(car.scrollLeft / paso()) + 1; $("#car-cont").textContent = `${Math.min(i, dest.length)} / ${dest.length}`; };
-  $("#car-prev").addEventListener("click", () => car.scrollBy({ left: -paso(), behavior: "smooth" }));
-  $("#car-next").addEventListener("click", () => car.scrollBy({ left: paso(), behavior: "smooth" }));
+  $("#car-prev").addEventListener("click", () => car.scrollBy({ left: -paso() }));
+  $("#car-next").addEventListener("click", () => car.scrollBy({ left: paso() }));
   car.addEventListener("scroll", contador); contador();
   $$("[data-ir-cat]").forEach(a => a.addEventListener("click", () => elegirCategoria(a.dataset.irCat)));
 
@@ -249,8 +266,9 @@
   }
   $("#link-mail").href = `mailto:${CONFIG.email}`;
   $("#anio").textContent = new Date().getFullYear();
-  $(".btn-menu").addEventListener("click", () => $("nav.menu").classList.toggle("abierto"));
-  $$("nav.menu a").forEach(a => a.addEventListener("click", () => $("nav.menu").classList.remove("abierto")));
+  const abrirMenu = si => { $("nav.menu").classList.toggle("abierto", si); $(".btn-menu").setAttribute("aria-expanded", si); };
+  $(".btn-menu").addEventListener("click", () => abrirMenu(!$("nav.menu").classList.contains("abierto")));
+  $$("nav.menu a").forEach(a => a.addEventListener("click", () => abrirMenu(false)));
 
   pintarCatalogo(); pintarLista();
 })();
